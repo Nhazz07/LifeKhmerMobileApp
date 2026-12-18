@@ -4,8 +4,10 @@ import com.lifekhmer.accounts.entity.User;
 import com.lifekhmer.accounts.repository.UserRepository;
 import com.lifekhmer.appointment.repository.AppointmentRepository;
 import com.lifekhmer.dashboard.dto.response.DashboardOverviewResponse;
+import com.lifekhmer.dashboard.dto.response.DashboardSummaryResponse;
 import com.lifekhmer.dashboard.service.impl.DashboardServiceImpl;
 import com.lifekhmer.health.entity.MeasurementType;
+import com.lifekhmer.health.mapper.HealthMeasurementMapper;
 import com.lifekhmer.health.repository.HealthMeasurementRepository;
 import com.lifekhmer.medication.repository.MedicationRepository;
 import com.lifekhmer.nutrition.repository.MealRepository;
@@ -49,6 +51,9 @@ class DashboardServiceTest {
 
     @Mock
     private MedicationRepository medicationRepository;
+
+    @Mock
+    private HealthMeasurementMapper healthMeasurementMapper;
 
     @InjectMocks
     private DashboardServiceImpl dashboardService;
@@ -95,5 +100,39 @@ class DashboardServiceTest {
         assertThat(response.recentMeals()).isEmpty();
         assertThat(response.recentMeasurements()).isEmpty();
         assertThat(response.upcomingAppointments()).isEmpty();
+    }
+
+    @Test
+    void getSummaryReturnsNutritionTargetsAndCounts() {
+        UUID userId = UUID.randomUUID();
+        User user = new User();
+        user.setId(userId);
+        user.setFullName("Dara Test");
+        user.setPreferredLanguage("en");
+
+        when(currentUserService.getCurrentUserId()).thenReturn(userId);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(mealRepository.findByUserIdAndConsumedAtBetween(
+                eq(userId), any(LocalDateTime.class), any(LocalDateTime.class), any(Pageable.class)))
+                .thenReturn(Page.empty());
+        when(healthMeasurementRepository.findFirstByUserIdAndMeasurementTypeOrderByRecordedAtDesc(
+                eq(userId), any(MeasurementType.class)))
+                .thenReturn(Optional.empty());
+        when(medicationRepository.findByUserIdAndActiveTrue(userId)).thenReturn(List.of());
+        when(appointmentRepository.findByUserIdAndAppointmentTimeAfterAndStatusOrderByAppointmentTimeAsc(
+                eq(userId), any(LocalDateTime.class), eq("SCHEDULED")))
+                .thenReturn(List.of());
+        when(appointmentRepository.countByUserId(userId)).thenReturn(2L);
+        when(medicationRepository.countByUserId(userId)).thenReturn(1L);
+
+        DashboardSummaryResponse response = dashboardService.getSummary();
+
+        assertThat(response.userId()).isEqualTo(userId);
+        assertThat(response.greeting()).contains("Dara");
+        assertThat(response.dailyNutrition().calories()).isEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(response.targetCalories()).isEqualByComparingTo("2000");
+        assertThat(response.latestMeasurements()).isEmpty();
+        assertThat(response.totalAppointmentsCount()).isEqualTo(2L);
+        assertThat(response.totalMedicationsCount()).isEqualTo(1L);
     }
 }

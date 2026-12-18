@@ -13,6 +13,7 @@ import java.util.UUID;
 
 @Repository
 public interface HealthMeasurementRepository extends JpaRepository<HealthMeasurement, UUID> {
+
     Optional<HealthMeasurement> findByIdAndUserId(UUID id, UUID userId);
 
     Page<HealthMeasurement> findByUserIdAndRecordedAtBetween(

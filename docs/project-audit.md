@@ -1,158 +1,104 @@
-# LifeKhmer Comprehensive Project Audit
+# LifeKhmer project audit
 
-**Date:** 2026-11-11  
-**Auditors:** LifeKhmer Full-Stack Architecture Team  
-**Scope:** Backend (`backend/life-khmer-api`), Mobile (`mobile/life_khmer`), Database (`PostgreSQL`), and Integrations  
+Date: 2026-12-18
+Scope: backend (`backend/life-khmer-api`), mobile (`mobile/life_khmer`), PostgreSQL/Flyway schema, and external integrations.
 
----
+## Executive summary
 
-## 1. Executive Summary
+LifeKhmer is a full-stack personal health and nutrition app for Cambodian users. The previous 2026-11-11 audit identified a monolithic Flutter prototype, broken guest access, and missing backend modules. Those findings have been addressed in the current tree:
 
-LifeKhmer is an application designed to empower Cambodian users with personal health tracking, nutrition logging, and AI-assisted food analysis. 
+- Backend is a Spring Boot 4.1.2 / Java 21 modular monolith with local JWT authentication, ownership checks, and modules for accounts, health measurements, nutrition, dashboard, medications, appointments, symptoms, public content, and AI food analysis.
+- PostgreSQL schema is managed by Flyway migrations `V1`–`V8`, including Cambodian food seeding and password-reset tokens.
+- Flutter is a feature-first Riverpod/GoRouter/Dio/Drift app with onboarding, guest mode, non-dismissible auth gate, auth flows, dashboard, health, nutrition, scanner, medications, appointments, symptoms, profile, settings, theme, and English/Khmer localization.
 
-The audit evaluated the existing codebase against the target production-minded modular monolith architecture, strict guest exploration requirements, authenticated personalized health management, and high-quality UI/UX.
+Verification on 2026-12-18: backend `./mvnw test` passed 56 tests in 15 classes (including a Testcontainers PostgreSQL 17 integration test applying all 8 migrations); Flutter `flutter analyze` reported no issues, `flutter test` passed 26 tests, and debug builds succeeded for Android APK and Linux desktop.
 
-### Key Audit Findings:
-1. **Working & Solid Foundation:**
-   - Spring Boot 4.x / Java 21 backend builds cleanly with Maven.
-   - JWT authentication architecture (BCrypt, access token + refresh token rotation with SHA-256 hashing) is implemented and verified by 20 unit tests.
-   - PostgreSQL schema with Flyway migrations V1 (Identity), V2 (Health), and V3 (Nutrition) is well-formed.
-   - Flutter 3.47.7 & Dart 3.13.5 analyze and pass basic tests.
+## Backend status
 
-2. **Critical Architecture & Functional Gaps:**
-   - **Guest Mode Broken at Root:** 
-     - Backend: `SecurityConfig` locks `/api/v1/nutrition/foods/**` behind authentication. Guests receive `401 Unauthorized` when browsing or searching foods.
-     - Flutter: `GoRouter` in `lib/main.dart` forcefully redirects all unauthenticated requests to `/login`. No guest state, guest dashboard, or guest exploration exists.
-   - **Monolithic Flutter Structure:** Flutter code is condensed into `lib/main.dart` with raw Dio calls, untyped maps, and no feature-first domain/data/presentation layering.
-   - **Missing Backend Modules & APIs:**
-     - Medication management & adherence logs.
-     - Appointments management.
-     - Symptom tracking.
-     - Aggregated Dashboard endpoint (`/api/v1/dashboard/summary`).
-     - AI Food Analysis pipeline (Cloudinary upload + OpenAI vision analysis with nutrition estimation).
-     - Food detail retrieval (`GET /api/v1/nutrition/foods/{id}`) and food categories.
-   - **Missing Flutter Features & Polish:**
-     - Missing screens: Onboarding, Guest Dashboard, Authenticated Dashboard, AI Food Scanner, Medication Management, Appointments, Symptoms, Profile Editor, Settings.
-     - Missing guest conversion flow (bottom sheet / dialog preserving context).
-     - Missing ARB localization (English + Khmer `km`) and Khmer font handling.
-     - Missing local caching (Drift / SQLite or shared preferences) for offline public content and preferences.
-     - Code formatting issues: compressed 1-line classes in several backend files violating code quality standards.
+### Architecture and configuration
 
----
+- Package-by-feature modules under `com.lifekhmer`: `accounts`, `appointment`, `authentication`, `common`, `config`, `dashboard`, `foodanalysis`, `health`, `medication`, `nutrition`, `publicinfo`, `security`, `symptoms`.
+- Server port `8090`; API prefix `/api/v1/`.
+- `.env` loaded by `LifeKhmerApiApplication` using Dotenv; `.env.example` lists the actual variables consumed by `application.properties`.
+- Flyway runs on startup with `ddl-auto=validate`; PostgreSQL is the database.
+- Stateless security with `JwtAuthenticationFilter`, rest entry point/access-denied handlers, BCrypt passwords, SHA-256-hashed refresh tokens rotated on refresh, logout/logout-all revocation, and password reset tokens with expiry.
+- Current-user identity is derived from the security context; services enforce per-user ownership for health, nutrition meals, medications/logs, appointments, symptoms, and food analyses.
 
-## 2. Backend Inspection
+### Implemented APIs
 
-### 2.1 Controllers & Endpoints
-| Controller | Current Endpoints | Status | Issues / Deficiencies |
-|---|---|---|---|
-| `AuthController` | `/register`, `/login`, `/refresh`, `/logout` | Working | Missing password reset/recovery flow (`/forgot-password`, `/reset-password`). |
-| `AccountController` | `/me` (GET, PUT) | Working | Compressed single-line formatting; lacks profile image upload/delete. |
-| `HealthMeasurementController` | `/measurements` (POST, GET, PUT, DELETE, GET /{id}) | Working | Lacks latest measurement summary per type for dashboard. |
-| `NutritionController` | `/foods` (POST, GET), `/meals` (POST, GET, PUT, DELETE), `/summary` (GET) | Incomplete | Lacks `GET /foods/{id}`; lacks category filtering; `/foods` endpoints require auth (breaking guest mode). |
-| `DashboardController` | *None* | Missing | Required for personalized home dashboard and health summary. |
-| `FoodAnalysisController` | *None* | Missing | Required for AI image upload and nutrition analysis. |
-| `MedicationController` | *None* | Missing | Required for medication schedules and logs. |
-| `AppointmentController` | *None* | Missing | Required for upcoming and past appointments. |
-| `SymptomController` | *None* | Missing | Required for symptom logging and severity history. |
+| Controller | Endpoints | Notes |
+|---|---|---|
+| `AuthController` | `POST /auth/register`, `/login`, `/refresh`, `/logout`, `/logout-all`, `GET /auth/me`, `POST /auth/forgot-password`, `/reset-password` | Local JWT only; recovery delivery currently logging sender. |
+| `AccountController` | `GET/PUT /accounts/me` | Profile read/update; no image upload/delete. |
+| `HealthMeasurementController` | `POST/GET /health/measurements`, `GET/PUT/DELETE /health/measurements/{id}` | Type/date filters, pagination; blood-pressure secondary value validation. |
+| `NutritionController` | `POST /nutrition/foods`; `GET /nutrition/foods`, `/nutrition/foods/{id}`; `POST/GET /nutrition/meals`; `PUT/DELETE /nutrition/meals/{id}`; `GET /nutrition/summary` | Food GETs public; food POST and all meal/summary routes protected; daily summary only. |
+| `DashboardController` | `GET /dashboard/summary`, `/overview`, `/guest-info` | Guest info public; summary/overview protected. |
+| `PublicContentController` | `GET /public/health-tips`, `/app-info` | Public English/Khmer health tips and app metadata. |
+| `MedicationController` | `POST/GET /medications`, `GET /medications/active`, `GET/PUT/DELETE /medications/{id}`, `POST/GET /medications/logs` | Schedules and adherence log entries. |
+| `AppointmentController` | `POST/GET /appointments`, `GET /appointments/upcoming`, `GET/PUT/DELETE /appointments/{id}`, `PATCH /appointments/{id}/cancel` | Reminder offset stored; no notification delivery. |
+| `SymptomController` | `POST/GET /symptoms`, `GET/PUT/DELETE /symptoms/{id}` | Severity 1–10. |
+| `FoodAnalysisController` | `POST /food-analysis/analyze`, `GET /food-analysis`, `GET /food-analysis/{id}`, `POST /food-analysis/{id}/confirm` | Multipart image analysis via OpenAI-compatible vision API; optional Cloudinary image URL; explicit estimate/disclaimer fields. |
 
-### 2.2 Security & Authorization
-- **Security Filter Chain:** Correctly stateless with `JwtAuthenticationFilter`, `RestAuthenticationEntryPoint`, and `RestAccessDeniedHandler`.
-- **Vulnerability / Defect:** `authorizeHttpRequests` restricts all requests except `/api/v1/auth/**`, `/swagger-ui/**`, `/v3/api-docs/**`, and `/actuator/health`. Public endpoints like `GET /api/v1/nutrition/foods/**` and educational content must be made public (`permitAll`).
-- **Resource Ownership:** `ResourceOwnershipService` ensures users only access their own measurements. This ownership pattern must be extended to Meals, Medications, Appointments, and Symptoms.
-- **Passwords & Tokens:** Passwords hashed with BCrypt. Refresh tokens hashed with SHA-256 and rotated on use.
+### Security posture
 
-### 2.3 Database & Migrations
-- Current Flyway migrations:
-  - `V1__create_identity_tables.sql`: `users`, `accounts`, `refresh_tokens`.
-  - `V2__create_health_measurements.sql`: `health_measurements`.
-  - `V3__create_nutrition_tables.sql`: `food_categories`, `foods`, `meals`.
-- Missing tables requiring migrations:
-  - `medications`, `medication_schedules`, `medication_logs`.
-  - `appointments`.
-  - `symptom_records`.
-  - `food_analyses`, `food_analysis_items`.
-  - Cambodian food catalog seed data (`V7` or `V4` onward) to give guest and registered users immediate realistic food choices (e.g., Bai Sach Chrouk, Amok, Kuy Teav, Somlor Korko).
+- Public access is restricted to auth entry/recovery routes, `GET /nutrition/foods/**`, `GET /public/**`, `GET /dashboard/guest-info`, Swagger/OpenAPI, and `/actuator/health`; OPTIONS is permitted. All other routes require authentication.
+- Validation errors and unexpected exceptions are normalized by `GlobalExceptionHandler` to safe response payloads; integration tests assert no internal detail leaks.
+- Production hardening still required: strong DB credentials, base64 `JWT_SECRET`, restricted CORS origins, HTTPS, disabling SpringDoc if undesired, and keeping `PASSWORD_RESET_LOG_TOKEN=false`.
 
----
+### Database
 
-## 3. Flutter Inspection
+Flyway migrations `V1`–`V8` create identity/accounts/refresh tokens, health measurements, nutrition foods/meals, medications/schedules/logs, appointments and symptoms, food analyses and items, seeded Cambodian foods, and password reset tokens. Migration validation and full schema integration were verified by the Testcontainers test.
 
-### 3.1 Architecture & Code Organization
-- **Current State:** A monolithic `lib/main.dart` (403 lines) with small helper screens `food_search_screen.dart` and `add_measurement_screen.dart`.
-- **Architectural Violation:** Violates feature-first separation (`core/`, `features/`, `domain/`, `data/`, `presentation/`).
-- **Networking:** Direct Dio calls inside UI widgets and notifier with raw map subscripting (`data['accessToken']`). No typed repositories or error mappers.
-- **Storage:** Uses raw `FlutterSecureStorage` in UI code. No abstraction or caching layer.
+## Flutter status
 
-### 3.2 Guest Mode Experience
-- **Current State:** Completely absent.
-- If no token is found in storage, router forces redirect to `/login`.
-- There is no guest onboarding, no guest dashboard, no public catalog exploration, and no guest-to-user conversion flow.
+### Architecture and delivered features
 
-### 3.3 UI/UX Design System
-- **Current State:** Default Flutter Material3 with teal seed color, unstyled generic forms, and placeholder `Unavailable` cards.
-- Missing:
-  - Calm, health-centric design system (Deep Emerald/Teal `#0A6C60`, Soft Mint `#80CBC4`, Off-white light background `#F8FAF9`, Deep charcoal dark mode `#121B19`).
-  - Reusable components: Metric cards, Nutrition breakdown bars, Food search list tiles, Medication cards, Appointment cards, Progress indicators, Empty states, Loading skeletons.
-  - Interactive charts (`fl_chart`) for weight progress, blood pressure trends, and macro ratios.
+- `lib/core/network`: injected-Dio `ApiClient` with bearer attachment, single-flight refresh/retry, multipart upload, safe failure mapping, and session-expiry callback.
+- `lib/core/local`: Drift database caching public foods and per-user dashboard payloads.
+- `lib/core/storage`: secure token storage and SharedPreferences providers.
+- `lib/app/router.dart`: shell with Dashboard, Health, Nutrition, Scanner, Profile tabs plus protected stack routes and pending-route resume.
+- Onboarding, guest dashboard, guest food catalog/search/detail, auth-required modal sheet, login/register/forgot/reset password, logout/logout-all, and profile editing.
+- Authenticated dashboard with today's nutrition, latest vitals, upcoming appointments, active medications, recent meals, quick actions, and charts.
+- Health measurement add/list/delete with type-specific input and latest/trend presentation.
+- Nutrition diary for a selected day with meals, daily summary, add/delete meal, and food catalog/detail.
+- AI food scanner: camera/gallery image selection, upload analysis, candidate display with estimate disclaimer, portion/meal-type confirmation into diary.
+- Medication creation/list/delete, taken logging, and log history.
+- Appointment creation/list/cancel.
+- Symptom logging/list/delete with severity 1–10.
+- Settings: language (English/Khmer), theme (system/light/dark), profile language sync, sign out, sign out all devices.
+- Localization generated from matching English/Khmer ARB key sets; Material 3 emerald/mint light/dark theme.
+- Shared widgets include loading/empty/error states and `AppBackButton` fallback navigation; stack screens avoid dead-end back behavior.
 
-### 3.4 Localization
-- `pubspec.yaml` lacked `flutter_localizations` and ARB localization setup.
-- App only displays hardcoded English strings. Must support Khmer (`km`) and English (`en`) with full coverage for all titles, buttons, dialogs, validation, and error messages.
+## Feature matrix
 
----
+| Feature | Backend | Flutter | Database | Integration |
+|---|---|---|---|---|
+| Local auth + refresh + logout/all + password reset flow | Complete | Complete (recovery email delivery is log-only) | Complete (`V1`/`V8`) | Verified by tests; live UI uses local API |
+| Onboarding + persisted guest exploration | Public endpoints complete | Complete | Preferences | Verified widget flow tests |
+| Guest conversion gate/pending route resume | N/A | Complete | N/A | Verified widget flow tests |
+| Profile view/edit | Complete | Complete (no image upload) | Complete | Covered repository/model tests |
+| Dashboard summary/guest info/health tips | Complete | Complete | Complete | Cache fallback and widget flows tested |
+| Health measurements | Complete CRUD | Add/list/delete + charts (no edit/detail) | Complete | API/repository tests; no edit UI |
+| Food catalog/search/detail | Public reads complete | Complete + offline cache | Complete + seed | Cache/search/detail tests |
+| Nutrition diary + daily summary | Complete CRUD + daily summary | Create/list/delete + summary (no meal edit) | Complete | API/repository tests |
+| AI food scanner | Complete analyze/get/list/confirm | Capture, analyze, confirm; no history UI | Complete | Multipart/confirm tests; requires `AI_API_KEY` |
+| Medications + adherence logs | Complete CRUD/active/logs | Create/list/delete/log taken/logs | Complete | Repository/API tests; no reminder notification |
+| Appointments | Complete CRUD/upcoming/cancel | Create/list/cancel | Complete | Repository/API tests |
+| Symptoms | Complete CRUD | Add/list/delete | Complete | Repository/API tests |
+| Localization | Public tips include `titleKm`/`descriptionKm` | ARB en/km complete | N/A | ARB parity test |
+| Offline caching | N/A | Drift public foods + per-user dashboard | Local SQLite | Cache fallback tests |
+| Notification scheduling | Not implemented | Not implemented | N/A | Out of scope |
+| Firebase auth/FCM | Intentionally absent | Intentionally absent | N/A | Out of scope |
+| Family sharing | Not implemented | Not implemented | N/A | Out of scope |
 
-## 4. Feature Implementation Matrix
+## Open gaps / recommended follow-up
 
-| Feature | Backend Status | Flutter Status | Database Status | Integration Status | Required Work |
-|---|---|---|---|---|---|
-| **Guest Mode & Exploration** | Broken (auth required on foods) | Missing (forced login redirect) | Not applicable | Broken | Permit public food endpoints; implement Flutter guest state machine, guest dashboard, and conversion bottom sheet. |
-| **Authentication (JWT)** | Complete (verified) | Partial (in main.dart) | Complete (V1) | Working | Re-architect Flutter auth feature, add token refresh interceptor, implement clean Login and Register screens. |
-| **User Profile Management** | Complete (`/accounts/me`) | Partial (read-only in main.dart) | Complete (V1) | Incomplete | Build profile editing UI, metric preferences, language toggle. |
-| **Health Measurements** | Complete (CRUD + validation) | Minimal (add & list only) | Complete (V2) | Working | Build measurement history, detail view, metric-specific cards, charts, and latest stats. |
-| **Food Catalog & Search** | Partial (missing getById, category) | Minimal (basic text filter) | Complete (V3) | Working | Add `GET /foods/{id}`, category filters, seed Cambodian foods, enrich Flutter food search & detail cards. |
-| **Nutrition Diary (Meals)** | Complete (CRUD + daily summary) | Minimal (basic list only) | Complete (V3) | Incomplete | Build Add Meal flow with portion calculator, meal type selector, and daily nutrition progress bars. |
-| **Dashboard (Personalized)** | Missing | Missing (placeholder card) | Missing aggregates | Missing | Implement backend `/api/v1/dashboard/summary` endpoint; build rich Flutter dashboard with quick actions and metrics. |
-| **AI Food Image Analysis** | Missing | Missing (placeholder card) | Missing tables | Missing | Add Flyway migration, Cloudinary/OpenAI service, controller, and Flutter camera/gallery scanner UI with confirmation. |
-| **Medication Management** | Missing | Missing | Missing tables | Missing | Add Flyway migration, entity, repo, service, controller, and Flutter medication schedule and log UI. |
-| **Appointment Management** | Missing | Missing | Missing tables | Missing | Add Flyway migration, entity, repo, service, controller, and Flutter appointment list and scheduling UI. |
-| **Symptom Tracking** | Missing | Missing | Missing tables | Missing | Add Flyway migration, entity, repo, service, controller, and Flutter symptom diary with severity rating. |
-| **Localization (Khmer/English)** | Not applicable | Missing | Not applicable | Missing | Add ARB localization, `flutter_localizations`, language provider, and switcher in Settings. |
-| **Offline Caching & State** | Not applicable | Missing | Local SQLite/Drift | Missing | Implement local cache for public foods and guest preferences. |
-| **Testing & CI Validation** | Complete unit tests (20) | Minimal widget test (1) | Verified | Working | Add backend integration tests for new modules, Flutter widget and provider tests. |
+1. Add edit/detail screens for existing backend CRUD endpoints (measurement, meal, medication, appointment, symptom) and scan history; optionally expose food creation and dashboard overview.
+2. Add category data/filtering and weekly/monthly nutrition summary contracts if required by product.
+3. Implement real password-reset email delivery and remove development token logging.
+4. Add push/local notification scheduling for medication and appointment reminders if required.
+5. Expand offline mode with visible stale indicators, connectivity-driven UX, and any needed sync/conflict rules.
+6. Add live E2E/device smoke tests and accessibility review before release.
+7. Harden deployment: real secrets, HTTPS, CORS allowlist, SpringDoc exposure decision, monitoring/backups.
 
----
-
-## 5. Strategic Execution Roadmap
-
-1. **Phase 2 — Backend Configuration, Database, Authentication & Security:**
-   - Add Flyway migrations for Medications, Appointments, Symptoms, Food Analysis, and Cambodian seed foods.
-   - Configure public access in `SecurityConfig` for `GET /api/v1/nutrition/foods/**`, public educational endpoints, and actuator health.
-   - Fix code formatting across existing backend classes.
-2. **Phase 3 — Backend Core Modules and REST APIs:**
-   - Implement `DashboardController` & `DashboardService`.
-   - Implement `MedicationController`, `AppointmentController`, and `SymptomController`.
-   - Implement `FoodAnalysisService` (Cloudinary + OpenAI estimation) and `FoodAnalysisController`.
-   - Add unit and service tests for all new modules.
-3. **Phase 4 & 5 — Flutter Foundation, Guest Mode, Routing, Authentication & API Client:**
-   - Establish feature-first directory layout.
-   - Implement robust authentication and guest state management (`initializing`, `guest`, `authenticated`, `unauthenticated`).
-   - Implement GoRouter with guest routing and conversion bottom-sheet guards.
-   - Set up Dio client with automatic JWT token attachment and refresh interceptor.
-4. **Phase 6 — Health Tracking and Nutrition:**
-   - Build health tracking screens (add, list, details, trends).
-   - Build food catalog browsing (publicly accessible to guests), food details, and meal diary logging.
-5. **Phase 7 — AI Food Analysis:**
-   - Build scanner screen with image selection, backend upload, candidate preview, nutrition estimation disclaimer, and confirmation into meal diary.
-6. **Phase 8 — Medication, Appointments, and Symptoms:**
-   - Build medication schedules & adherence logging.
-   - Build appointment management and reminder cards.
-   - Build symptom logging with severity scale.
-7. **Phase 9 — Dashboard, Localization & UI Redesign:**
-   - Create guest dashboard (welcoming, educational, food discovery, feature previews).
-   - Create authenticated dashboard (greeting, calorie rings, macro bars, upcoming meds/appointments, latest vitals).
-   - Implement full English and Khmer ARB localization.
-   - Polish Material 3 emerald/mint theme.
-8. **Phase 10 — Verification & Documentation:**
-   - Run backend `./mvnw clean test`.
-   - Run `flutter analyze`, `flutter test`, and `flutter build apk --debug`.
-   - Complete all required documentation in `docs/`.
+See `docs/flutter-known-issues.md` and `docs/mobile/backend-api-integration-map.md` for detailed endpoint contracts and limitations.

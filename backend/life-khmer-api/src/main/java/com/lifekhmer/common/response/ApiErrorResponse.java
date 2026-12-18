@@ -1,6 +1,8 @@
 package com.lifekhmer.common.response;
+
 import java.time.LocalDateTime;
 import java.util.Map;
+
 public record ApiErrorResponse(
         LocalDateTime timestamp,
         int status,
@@ -8,4 +10,5 @@ public record ApiErrorResponse(
         String message,
         String path,
         Map<String, String> validationErrors
-) { }
+) {
+}

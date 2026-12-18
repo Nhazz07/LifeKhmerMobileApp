@@ -8,26 +8,26 @@ import org.springframework.stereotype.Component;
 @Component
 public class HealthMeasurementMapper {
 
-    public MeasurementResponse response(HealthMeasurement m) {
+    public MeasurementResponse response(HealthMeasurement measurement) {
         return new MeasurementResponse(
-                m.getId(),
-                m.getMeasurementType(),
-                m.getValue(),
-                m.getSecondaryValue(),
-                m.getUnit(),
-                m.getRecordedAt(),
-                m.getNotes(),
-                m.getCreatedAt(),
-                m.getUpdatedAt()
+                measurement.getId(),
+                measurement.getMeasurementType(),
+                measurement.getValue(),
+                measurement.getSecondaryValue(),
+                measurement.getUnit(),
+                measurement.getRecordedAt(),
+                measurement.getNotes(),
+                measurement.getCreatedAt(),
+                measurement.getUpdatedAt()
         );
     }
 
-    public void apply(HealthMeasurement m, MeasurementRequest r) {
-        m.setMeasurementType(r.measurementType());
-        m.setValue(r.value());
-        m.setSecondaryValue(r.secondaryValue());
-        m.setUnit(r.unit().trim().toLowerCase());
-        m.setRecordedAt(r.recordedAt());
-        m.setNotes(r.notes());
+    public void apply(HealthMeasurement measurement, MeasurementRequest request) {
+        measurement.setMeasurementType(request.measurementType());
+        measurement.setValue(request.value());
+        measurement.setSecondaryValue(request.secondaryValue());
+        measurement.setUnit(request.unit().trim().toLowerCase());
+        measurement.setRecordedAt(request.recordedAt());
+        measurement.setNotes(request.notes());
     }
 }

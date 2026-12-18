@@ -2,6 +2,7 @@ package com.lifekhmer.dashboard.controller;
 
 import com.lifekhmer.common.response.ApiResponse;
 import com.lifekhmer.dashboard.dto.response.DashboardOverviewResponse;
+import com.lifekhmer.dashboard.dto.response.DashboardSummaryResponse;
 import com.lifekhmer.dashboard.dto.response.GuestDashboardInfo;
 import com.lifekhmer.dashboard.service.DashboardService;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,12 @@ public class DashboardController {
     public ResponseEntity<ApiResponse<DashboardOverviewResponse>> getOverview() {
         DashboardOverviewResponse overview = dashboardService.getOverview();
         return ResponseEntity.ok(new ApiResponse<>(true, "Dashboard overview retrieved", overview));
+    }
+
+    @GetMapping("/summary")
+    public ResponseEntity<ApiResponse<DashboardSummaryResponse>> getSummary() {
+        DashboardSummaryResponse summary = dashboardService.getSummary();
+        return ResponseEntity.ok(new ApiResponse<>(true, "Dashboard summary retrieved", summary));
     }
 
     @GetMapping("/guest-info")

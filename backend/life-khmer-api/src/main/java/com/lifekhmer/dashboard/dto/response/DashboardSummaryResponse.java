@@ -13,14 +13,17 @@ import java.util.UUID;
 public record DashboardSummaryResponse(
         UUID userId,
         String fullName,
+        String greeting,
         String preferredLanguage,
         BigDecimal heightCm,
         BigDecimal weightKg,
         NutritionSummaryResponse dailyNutrition,
         BigDecimal targetCalories,
         Map<String, MeasurementResponse> latestMeasurements,
+        List<DashboardOverviewResponse.RecentMealSummary> recentMeals,
         List<MedicationResponse> activeMedications,
         List<AppointmentResponse> upcomingAppointments,
         long totalAppointmentsCount,
         long totalMedicationsCount
-) {}
+) {
+}

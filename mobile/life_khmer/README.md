@@ -1,17 +1,47 @@
-# life_khmer
+# LifeKhmer mobile app (`life_khmer`)
 
-A new Flutter project.
+Flutter client for the LifeKhmer personal health tracking and smart nutrition application. Runs against the Spring Boot API in `../../backend/life-khmer-api`.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- Onboarding with persisted guest mode and authenticated local-JWT flows (register, login, refresh, logout/logout-all, forgot/reset password).
+- Non-dismissible guest conversion sheet that preserves the requested protected route and resumes it after login.
+- Authenticated dashboard with daily nutrition, latest vitals, recent meals, active medications, upcoming appointments, health tips, and quick actions.
+- Health measurement tracking (add/list/delete, type-specific fields, charts/trends).
+- Cambodian food catalog search/details, daily nutrition diary, meal logging, and daily nutrient summary.
+- AI food image scanner with camera/gallery selection, analysis estimates/disclaimer, and confirmation into the diary.
+- Medication schedules/adherence logs, doctor appointments, and symptom diary.
+- Profile editing, language (English/Khmer), theme (system/light/dark), and sign-out settings.
+- Limited offline read fallback via Drift: cached public food catalog and per-user dashboard summary.
+- Feature-first Riverpod architecture with GoRouter, Dio, secure token storage, and ARB localization.
 
-A few resources to get you started if this is your first Flutter project:
+## Run
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8090/api/v1/
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Start the backend on port `8090` first (see `docs/flutter-setup.md`). Use `http://localhost:8090/api/v1/` for Linux desktop; physical devices need a reachable API URL (HTTPS in production). The base URL must include `/api/v1/`.
+
+## Verify
+
+```bash
+flutter analyze
+flutter test
+flutter build apk --debug
+flutter build linux --debug
+```
+
+Verified on 2026-12-18: analyze clean, 26 tests passed, Android debug APK and Linux debug bundle built successfully.
+
+## Regenerate generated files
+
+```bash
+flutter gen-l10n
+dart run build_runner build --delete-conflicting-outputs
+```
+
+## Documentation
+
+See `../../docs/` for setup, architecture, API integration, testing, known issues, and the mobile/backend integration map. Detailed limitations (no Firebase/FCM, notification scheduling, family sharing, real reset email, offline writes, or edit screens for some CRUD APIs) are tracked in `../../docs/flutter-known-issues.md`.

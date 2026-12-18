@@ -1,21 +1,51 @@
 # Flutter implementation audit
 
-Date: 2026-11-10
+Date: 2026-12-18
+Scope: `mobile/life_khmer` against the current Spring Boot backend in `backend/life-khmer-api`.
 
-## Current state
+## Overall status
 
-The Flutter client began as the standard counter template. The current working tree contains a small local-JWT integration in `lib/main.dart`, but it is not feature-first architecture and must be refactored before beta release. It currently includes secure token storage, local-auth login/register/logout, authenticated profile reads, and read-only health/nutrition lists. It does not contain Firebase packages or initialization, Drift, ARB localization, charting, image capture, notifications, or form-driven create/edit flows.
+The Flutter client is now a feature-first app covering onboarding/guest exploration, local JWT authentication with refresh rotation, protected navigation, dashboard, health measurements, nutrition diary and public food catalog, AI food scanner, medication schedules/adherence, appointments, symptoms, profile editing, settings, English/Khmer localization, and limited Drift offline caching.
 
-## Backend contract verified
+The backend modules and contracts required by these screens are implemented and tested. Remaining gaps are documented in [flutter-known-issues.md](flutter-known-issues.md) and are mostly secondary CRUD/edit screens, external integrations (Firebase/FCM, real password-reset email), and production hardening.
 
-The Spring Boot server runs on port `8090` and exposes only local JWT authentication, profile endpoints, health-measurement CRUD, nutrition food/meal CRUD, and a daily nutrition summary. Details are in `docs/mobile/backend-api-integration-map.md`.
+## Verified implementation
 
-Firebase Admin verification, Cloudinary upload, and OpenAI food analysis are absent from the server source. The Flutter app must not claim those flows work or send Firebase tokens to its protected routes.
+- `lib/main.dart` bootstraps SharedPreferences, Riverpod, settings/theme/locale, generated localizations, and `MaterialApp.router`.
+- Feature-first structure under `lib/features/` for authentication, dashboard, health, nutrition, scan, medication, appointment, symptoms, profile, and settings, with domain/data/presentation separation.
+- Auth states `initializing | guest | authenticated | unauthenticated` and persisted onboarding/guest flags in `AuthController`.
+- GoRouter `StatefulShellRoute.indexedStack` with five tabs and stack destinations for protected flows. Protected routes redirect guests to `/auth-required`; pending locations resume exactly once after login; successful login/register rely on router redirect rather than duplicate manual navigation.
+- `AuthRequiredScreen` uses a non-dismissible (`PopScope(canPop: false)`) bottom sheet; system back is tested not to dismiss it.
+- `ApiClient` uses injected Dio, token attachment, single-flight 401 refresh on the same client with `skipAuth`, one retry, persisted rotated tokens, safe `ApiFailure` mapping, and session-expiry callback.
+- Back navigation uses `AppBackButton` fallback (`canPop ? pop : go`) on stack/detail/edit/add screens.
+- Responsive onboarding avoids small-screen overflow (scrollable + adaptive sizing).
+- Full English/Khmer ARB catalogs with parity test; all user-facing labels/validation/errors localized. Date/time month-name formatting remains on `intl` default locale (see known issues).
+- Drift caches first unfiltered public food page and per-user dashboard summary; private dashboard cache clears on logout/session expiry; public food cache supports offline search/detail fallback.
+- Removed obsolete template `test/widget_test.dart`; added deterministic fakes and 26 tests across core utilities, API client, repositories, settings, and app/routing flow.
 
-## Risks requiring follow-up
+## Verified commands and outcomes
 
-- Current `main.dart` violates the requested separation of UI, providers, repositories, and networking.
-- No offline cache or synchronization implementation exists.
-- Current generated Firebase Android file is untracked; it must match the final Android application ID before Firebase is enabled.
-- Health and nutrition list views are real API reads but no create/edit/delete UI has been implemented.
-- The previous Android debug build did not return a final success/failure result before the execution window ended.
+From `mobile/life_khmer`:
+
+- `dart format lib test` completed.
+- `flutter analyze` → `No issues found!`.
+- `flutter test` → `All tests passed!` (26 tests).
+- `flutter build apk --debug` → succeeded (`build/app/outputs/flutter-apk/app-debug.apk`).
+- `flutter build linux --debug` → succeeded (`build/linux/x64/debug/bundle/life_khmer`).
+
+From `backend/life-khmer-api` with Java 21:
+
+- `./mvnw test` → 56 tests, 0 failures/errors/skips; Testcontainers PostgreSQL 17 applied Flyway `V1`–`V8`.
+
+## Backend contract status used by Flutter
+
+Implemented server endpoints now include local auth (`register`, `login`, `refresh`, `logout`, `logout-all`, `me`, `forgot-password`, `reset-password`), profile get/update, health measurement CRUD, public food list/detail + protected food create, meal CRUD + daily summary, dashboard summary/overview/guest-info, public health tips/app-info, medication CRUD + active + adherence logs, appointment CRUD/upcoming/cancel, symptom CRUD, and multipart food analysis analyze/get/list/confirm. Detailed coverage is in `docs/mobile/backend-api-integration-map.md`.
+
+## Risks and remaining work
+
+- No Firebase Auth/FCM, family sharing, weekly nutrition aggregation, food category filters, or real email delivery for password reset.
+- AI analysis requires `AI_API_KEY`; Cloudinary image URLs are best-effort/optional.
+- Mobile lacks edit/detail surfaces for several existing backend CRUD endpoints and a scan history view.
+- Offline caching is read-only fallback; writes and other authenticated lists need connectivity.
+- Production deployment must replace dev credentials/CORS, enforce HTTPS, secure `JWT_SECRET`, disable reset-token logging, and decide whether SpringDoc endpoints remain exposed.
+- No live device E2E/accessibility/load tests were run.

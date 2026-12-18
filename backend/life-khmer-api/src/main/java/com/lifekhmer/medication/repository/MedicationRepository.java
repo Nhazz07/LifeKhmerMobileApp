@@ -12,8 +12,14 @@ import java.util.UUID;
 
 @Repository
 public interface MedicationRepository extends JpaRepository<Medication, UUID> {
+
     Page<Medication> findByUserId(UUID userId, Pageable pageable);
+
     List<Medication> findByUserIdAndActiveTrue(UUID userId);
+
     Optional<Medication> findByIdAndUserId(UUID id, UUID userId);
+
+    long countByUserId(UUID userId);
+
     long countByUserIdAndActiveTrue(UUID userId);
 }

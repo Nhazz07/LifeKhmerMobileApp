@@ -1,4 +1,11 @@
-package com.lifekhmer.nutrition.dto.response; import com.lifekhmer.nutrition.entity.MealType; import java.math.BigDecimal; import java.time.LocalDateTime; import java.util.UUID;
+package com.lifekhmer.nutrition.dto.response;
+
+import com.lifekhmer.nutrition.entity.MealType;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
 public record MealResponse(
         UUID id,
         MealType mealType,
@@ -11,6 +18,6 @@ public record MealResponse(
         BigDecimal sugar,
         BigDecimal fiber,
         LocalDateTime consumedAt,
-        String notes) {
-
+        String notes
+) {
 }

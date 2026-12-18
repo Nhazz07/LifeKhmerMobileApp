@@ -29,6 +29,17 @@ class JwtServiceTest {
     }
 
     @Test
+    void refreshTokensIssuedTogetherRemainDistinct() {
+        JwtService service = serviceWithSecret(validSecret(), 60_000L, 120_000L);
+        User user = user();
+
+        String first = service.generateRefreshToken(user);
+        String second = service.generateRefreshToken(user);
+
+        org.junit.jupiter.api.Assertions.assertNotEquals(first, second);
+    }
+
+    @Test
     void rejectsExpiredAndMalformedTokens() {
         JwtService service = serviceWithSecret(validSecret(), -1L, 60_000L);
         assertFalse(service.isTokenValid(service.generateAccessToken(user()), "access"));

@@ -1,0 +1,98 @@
+package com.lifekhmer.foodanalysis.service.impl;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.lifekhmer.common.exception.ServiceUnavailableException;
+import com.lifekhmer.foodanalysis.service.FoodVisionClient;
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class OpenAiFoodVisionClientTest {
+
+    private HttpServer server;
+    private final AtomicReference<String> authorization = new AtomicReference<>("");
+    private final AtomicReference<String> body = new AtomicReference<>("");
+
+    @BeforeEach
+    void startServer() throws IOException {
+        server = HttpServer.create(new InetSocketAddress(0), 0);
+        server.createContext("/v1/chat/completions", exchange -> {
+            authorization.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            body.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            String content = "```json\\n"
+                    + "{\\\"detectedFoodName\\\":\\\"Fish Amok\\\",\\\"confidence\\\":93,"
+                    + "\\\"calories\\\":360,\\\"protein\\\":30,\\\"carbohydrates\\\":11,"
+                    + "\\\"fat\\\":22,\\\"suggestedPortionGrams\\\":250}\\n```";
+            String responseBody = "{\"choices\":[{\"message\":{\"content\":\"" + content + "\"}}]}";
+            byte[] response = responseBody.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, response.length);
+            exchange.getResponseBody().write(response);
+            exchange.close();
+        });
+        server.start();
+    }
+
+    @AfterEach
+    void stopServer() {
+        server.stop(0);
+    }
+
+    @Test
+    void analyzeCallsOpenAiAndParsesVisionJson() {
+        OpenAiFoodVisionClient client = configuredClient();
+
+        FoodVisionClient.FoodVisionResult result = client.analyze(
+                new byte[]{1, 2, 3}, "image/jpeg");
+
+        assertThat(result.detectedFoodName()).isEqualTo("Fish Amok");
+        assertThat(result.confidence()).isEqualByComparingTo("93");
+        assertThat(result.calories()).isEqualByComparingTo("360");
+        assertThat(result.protein()).isEqualByComparingTo("30");
+        assertThat(result.carbohydrates()).isEqualByComparingTo("11");
+        assertThat(result.fat()).isEqualByComparingTo("22");
+        assertThat(result.suggestedPortionGrams()).isEqualByComparingTo("250");
+        assertThat(authorization.get()).isEqualTo("Bearer test-key");
+        assertThat(body.get()).contains("data:image/jpeg;base64,");
+    }
+
+    @Test
+    void analyzeFailsSafelyWhenNotConfigured() {
+        OpenAiFoodVisionClient client = new OpenAiFoodVisionClient(new ObjectMapper());
+        assertThat(client.isConfigured()).isFalse();
+        assertThatThrownBy(() -> client.analyze(new byte[]{1}, "image/jpeg"))
+                .isInstanceOf(ServiceUnavailableException.class);
+    }
+
+    @Test
+    void parseRejectsIncompleteOrInvalidResponses() {
+        OpenAiFoodVisionClient client = new OpenAiFoodVisionClient(new ObjectMapper());
+        assertThatThrownBy(() -> client.parseVisionResult("not json"))
+                .isInstanceOf(ServiceUnavailableException.class);
+        assertThatThrownBy(() -> client.parseVisionResult("{\"detectedFoodName\":\"Amok\"}"))
+                .isInstanceOf(ServiceUnavailableException.class);
+        assertThatThrownBy(() -> client.parseVisionResult(
+                "{\"detectedFoodName\":\"Amok\",\"calories\":-1,\"protein\":1,\"carbohydrates\":1,\"fat\":1}"))
+                .isInstanceOf(ServiceUnavailableException.class);
+    }
+
+    private OpenAiFoodVisionClient configuredClient() {
+        OpenAiFoodVisionClient client = new OpenAiFoodVisionClient(new ObjectMapper());
+        ReflectionTestUtils.setField(client, "apiKey", "test-key");
+        ReflectionTestUtils.setField(client, "baseUrl",
+                "http://localhost:" + server.getAddress().getPort() + "/v1");
+        ReflectionTestUtils.setField(client, "model", "gpt-4o-mini");
+        ReflectionTestUtils.setField(client, "timeoutSeconds", 5L);
+        return client;
+    }
+}

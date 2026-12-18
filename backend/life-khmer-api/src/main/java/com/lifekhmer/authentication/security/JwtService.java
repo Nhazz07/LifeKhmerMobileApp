@@ -81,6 +81,7 @@ public class JwtService {
     private String generateToken(User user, long expiration, String tokenType) {
         Date issuedAt = new Date();
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(user.getId().toString())
                 .claim("type", tokenType)
                 .issuedAt(issuedAt)

@@ -2,97 +2,104 @@ package com.lifekhmer.authentication.service.impl;
 
 import com.lifekhmer.accounts.entity.User;
 import com.lifekhmer.accounts.repository.UserRepository;
+import com.lifekhmer.authentication.dto.request.ForgotPasswordRequest;
 import com.lifekhmer.authentication.dto.request.LoginRequest;
+import com.lifekhmer.authentication.dto.request.RefreshTokenRequest;
 import com.lifekhmer.authentication.dto.request.RegisterRequest;
+import com.lifekhmer.authentication.dto.request.ResetPasswordRequest;
+import com.lifekhmer.authentication.dto.response.AuthMeResponse;
 import com.lifekhmer.authentication.dto.response.LoginResponse;
 import com.lifekhmer.authentication.dto.response.RegisterResponse;
 import com.lifekhmer.authentication.entity.Account;
+import com.lifekhmer.authentication.entity.PasswordResetToken;
+import com.lifekhmer.authentication.entity.RefreshToken;
 import com.lifekhmer.authentication.entity.eum.AuthProvider;
 import com.lifekhmer.authentication.mapper.AuthMapper;
 import com.lifekhmer.authentication.repository.AccountRepository;
+import com.lifekhmer.authentication.repository.PasswordResetTokenRepository;
 import com.lifekhmer.authentication.repository.RefreshTokenRepository;
-import com.lifekhmer.authentication.entity.RefreshToken;
-import com.lifekhmer.authentication.dto.request.RefreshTokenRequest;
-import com.lifekhmer.common.exception.BadRequestException;
-import com.lifekhmer.common.exception.DuplicateResourceException;
-import com.lifekhmer.common.exception.UnauthorizedException;
 import com.lifekhmer.authentication.security.JwtService;
 import com.lifekhmer.authentication.service.AuthService;
+import com.lifekhmer.authentication.service.PasswordResetMailSender;
+import com.lifekhmer.common.exception.BadRequestException;
+import com.lifekhmer.common.exception.DuplicateResourceException;
+import com.lifekhmer.common.exception.ResourceNotFoundException;
+import com.lifekhmer.common.exception.UnauthorizedException;
+import com.lifekhmer.common.security.TokenHasher;
+import com.lifekhmer.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
+import java.util.Base64;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+
     private final UserRepository userRepository;
     private final AccountRepository accountRepository;
     private final AuthMapper authMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final PasswordResetMailSender passwordResetMailSender;
+    private final CurrentUserService currentUserService;
+
+    private final SecureRandom secureRandom = new SecureRandom();
+
+    @Value("${app.password-reset.expiration-minutes:30}")
+    private long resetTokenExpirationMinutes = 30;
 
     @Override
     @Transactional
     public RegisterResponse register(RegisterRequest request) {
-        String email = request.email().trim().toLowerCase();
+        String email = normalizeEmail(request.email());
 
-        // check whether the email is already exist
-        if(accountRepository.existsByProviderAndProviderSubject(AuthProvider.LOCAL, email)){
+        if (accountRepository.existsByProviderAndProviderSubject(AuthProvider.LOCAL, email)) {
             throw new DuplicateResourceException("An account with this email already exists");
         }
 
-        // convert registration request into User entity
         User user = authMapper.toUserEntity(request);
+        user = userRepository.save(user);
 
-        // save user
-        userRepository.save(user);
-
-        // create account
         Account account = new Account();
         account.setUser(user);
         account.setProvider(AuthProvider.LOCAL);
         account.setProviderSubject(email);
         account.setPasswordHash(passwordEncoder.encode(request.password()));
+        account = accountRepository.save(account);
 
-        // save account
-        accountRepository.save(account);
-
-        // return registration response
         return authMapper.toRegisterResponse(user, account);
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResponse login(LoginRequest request) {
+        String email = normalizeEmail(request.email());
 
-        // Normalize email
-        String email = request.email().trim().toLowerCase();
-
-        Account account = accountRepository.findByProviderAndProviderSubject(AuthProvider.LOCAL,
-                email)
+        Account account = accountRepository.findByProviderAndProviderSubject(AuthProvider.LOCAL, email)
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
 
-        if(!passwordEncoder.matches(
-                request.password(),
-                account.getPasswordHash()
-        )){
+        if (account.getPasswordHash() == null
+                || !passwordEncoder.matches(request.password(), account.getPasswordHash())) {
             throw new UnauthorizedException("Invalid email or password");
         }
 
-        // retrieve associated user
         User user = account.getUser();
-
-        // Generate token
         String accessToken = jwtService.generateAccessToken(user);
         String refreshToken = issueRefreshToken(user);
 
-        // return response
         return authMapper.toLoginResponse(
                 user,
                 account,
@@ -102,26 +109,172 @@ public class AuthServiceImpl implements AuthService {
         );
     }
 
-    @Override @Transactional
+    @Override
+    @Transactional
     public LoginResponse refresh(RefreshTokenRequest request) {
-        if (!jwtService.isTokenValid(request.refreshToken(), "refresh")) throw new UnauthorizedException("Invalid or expired refresh token");
-        RefreshToken old = refreshTokenRepository.findByTokenHash(hash(request.refreshToken())).orElseThrow(() -> new UnauthorizedException("Invalid or expired refresh token"));
-        if (!old.isActive()) throw new UnauthorizedException("Refresh token has been revoked or expired");
-        old.setRevokedAt(LocalDateTime.now());
-        String raw = issueRefreshToken(old.getUser());
-        RefreshToken replacement = refreshTokenRepository.findByTokenHash(hash(raw)).orElseThrow();
-        old.setReplacedByTokenId(replacement.getId());
-        Account account = accountRepository.findByUserIdAndProvider(old.getUser().getId(), AuthProvider.LOCAL).orElseThrow(() -> new BadRequestException("No local account is linked"));
-        return authMapper.toLoginResponse(old.getUser(), account, jwtService.generateAccessToken(old.getUser()), raw, jwtService.getAccessTokenExpiration());
+        if (!jwtService.isTokenValid(request.refreshToken(), "refresh")) {
+            throw new UnauthorizedException("Invalid or expired refresh token");
+        }
+
+        String tokenHash = TokenHasher.sha256Hex(request.refreshToken());
+        RefreshToken existing = refreshTokenRepository.findByTokenHash(tokenHash)
+                .orElseThrow(() -> new UnauthorizedException("Invalid or expired refresh token"));
+
+        if (!existing.isActive()) {
+            throw new UnauthorizedException("Refresh token has been revoked or expired");
+        }
+
+        existing.setRevokedAt(LocalDateTime.now());
+        String rawReplacement = issueRefreshToken(existing.getUser());
+        RefreshToken replacement = refreshTokenRepository.findByTokenHash(TokenHasher.sha256Hex(rawReplacement))
+                .orElseThrow(() -> new IllegalStateException("Replacement refresh token was not stored"));
+        existing.setReplacedByTokenId(replacement.getId());
+        refreshTokenRepository.save(existing);
+
+        User user = existing.getUser();
+        Account account = accountRepository.findByUserIdAndProvider(user.getId(), AuthProvider.LOCAL)
+                .orElseThrow(() -> new BadRequestException("No local account is linked"));
+
+        return authMapper.toLoginResponse(
+                user,
+                account,
+                jwtService.generateAccessToken(user),
+                rawReplacement,
+                jwtService.getAccessTokenExpiration()
+        );
     }
 
-    @Override @Transactional
+    @Override
+    @Transactional
     public void logout(String rawToken) {
-        refreshTokenRepository.findByTokenHash(hash(rawToken)).ifPresent(token -> { if (token.getRevokedAt() == null) token.setRevokedAt(LocalDateTime.now()); });
+        refreshTokenRepository.findByTokenHash(TokenHasher.sha256Hex(rawToken))
+                .ifPresent(token -> {
+                    if (token.getRevokedAt() == null) {
+                        token.setRevokedAt(LocalDateTime.now());
+                        refreshTokenRepository.save(token);
+                    }
+                });
     }
+
+    @Override
+    @Transactional
+    public void logoutAll() {
+        revokeAllRefreshTokens(currentUserService.getCurrentUserId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AuthMeResponse me() {
+        UUID userId = currentUserService.getCurrentUserId();
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User profile not found"));
+        Account account = accountRepository.findByUserIdAndProvider(userId, AuthProvider.LOCAL)
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+
+        return new AuthMeResponse(
+                user.getId(),
+                account.getId(),
+                user.getFullName(),
+                account.getProviderSubject(),
+                user.getDateOfBirth(),
+                user.getGender(),
+                user.getHeightCm(),
+                user.getWeightKg(),
+                user.getPreferredLanguage(),
+                user.getProfileImageKey(),
+                user.getStatus(),
+                user.getCreatedAt(),
+                user.getUpdatedAt()
+        );
+    }
+
+    @Override
+    @Transactional
+    public void forgotPassword(ForgotPasswordRequest request) {
+        String email = normalizeEmail(request.email());
+        Account account = accountRepository
+                .findByProviderAndProviderSubject(AuthProvider.LOCAL, email)
+                .orElse(null);
+        if (account == null) {
+            return;
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        List<PasswordResetToken> existingTokens =
+                passwordResetTokenRepository.findByUserIdAndUsedAtIsNull(account.getUser().getId());
+        existingTokens.forEach(token -> token.setUsedAt(now));
+        if (!existingTokens.isEmpty()) {
+            passwordResetTokenRepository.saveAll(existingTokens);
+        }
+
+        String rawToken = generateResetToken();
+        PasswordResetToken token = new PasswordResetToken();
+        token.setUser(account.getUser());
+        token.setTokenHash(TokenHasher.sha256Hex(rawToken));
+        token.setExpiresAt(now.plusMinutes(resetTokenExpirationMinutes));
+        passwordResetTokenRepository.save(token);
+
+        try {
+            passwordResetMailSender.sendPasswordReset(email, rawToken, token.getExpiresAt());
+        } catch (RuntimeException exception) {
+            log.warn("Password reset notification could not be delivered for {}: {}",
+                    email, exception.getMessage());
+        }
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(ResetPasswordRequest request) {
+        PasswordResetToken token = passwordResetTokenRepository
+                .findByTokenHash(TokenHasher.sha256Hex(request.token()))
+                .orElseThrow(() -> new BadRequestException("Invalid or expired password reset token"));
+
+        if (!token.isActive()) {
+            throw new BadRequestException("Invalid or expired password reset token");
+        }
+
+        User user = token.getUser();
+        Account account = accountRepository.findByUserIdAndProvider(user.getId(), AuthProvider.LOCAL)
+                .orElseThrow(() -> new BadRequestException("No local account is linked to this reset token"));
+
+        account.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        accountRepository.save(account);
+
+        token.setUsedAt(LocalDateTime.now());
+        passwordResetTokenRepository.save(token);
+
+        revokeAllRefreshTokens(user.getId());
+    }
+
     private String issueRefreshToken(User user) {
-        String raw = jwtService.generateRefreshToken(user);
-        RefreshToken stored = new RefreshToken(); stored.setUser(user); stored.setTokenHash(hash(raw)); stored.setExpiresAt(LocalDateTime.now().plusSeconds(jwtService.getRefreshTokenExpiration() / 1000)); refreshTokenRepository.save(stored); return raw;
+        String rawToken = jwtService.generateRefreshToken(user);
+        RefreshToken stored = new RefreshToken();
+        stored.setUser(user);
+        stored.setTokenHash(TokenHasher.sha256Hex(rawToken));
+        stored.setExpiresAt(LocalDateTime.now()
+                .plusSeconds(jwtService.getRefreshTokenExpiration() / 1000));
+        refreshTokenRepository.save(stored);
+        return rawToken;
     }
-    private String hash(String value) { try { return java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8))); } catch (Exception e) { throw new IllegalStateException("Cannot hash token", e); } }
+
+    private void revokeAllRefreshTokens(UUID userId) {
+        List<RefreshToken> activeTokens =
+                refreshTokenRepository.findByUserIdAndRevokedAtIsNull(userId);
+        if (activeTokens.isEmpty()) {
+            return;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        activeTokens.forEach(token -> token.setRevokedAt(now));
+        refreshTokenRepository.saveAll(activeTokens);
+    }
+
+    private String generateResetToken() {
+        byte[] bytes = new byte[32];
+        secureRandom.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
 }

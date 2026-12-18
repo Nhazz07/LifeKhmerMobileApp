@@ -5,24 +5,17 @@ import com.lifekhmer.health.dto.response.MeasurementResponse;
 import com.lifekhmer.health.entity.MeasurementType;
 import org.springframework.data.domain.Page;
 
-import java.time.*;
+import java.time.LocalDate;
 import java.util.UUID;
 
 public interface HealthMeasurementService {
-
-    MeasurementResponse create(MeasurementRequest r);
+    MeasurementResponse create(MeasurementRequest request);
 
     MeasurementResponse get(UUID id);
 
-    Page<MeasurementResponse> list(
-            MeasurementType type,
-            LocalDate from,
-            LocalDate to,
-            int page,
-            int size
-    );
+    Page<MeasurementResponse> list(MeasurementType type, LocalDate from, LocalDate to, int page, int size);
 
-    MeasurementResponse update(UUID id, MeasurementRequest r);
+    MeasurementResponse update(UUID id, MeasurementRequest request);
 
     void delete(UUID id);
 }

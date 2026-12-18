@@ -13,12 +13,18 @@ import java.util.UUID;
 
 @Repository
 public interface AppointmentRepository extends JpaRepository<Appointment, UUID> {
+
     Page<Appointment> findByUserId(UUID userId, Pageable pageable);
+
     Optional<Appointment> findByIdAndUserId(UUID id, UUID userId);
+
     List<Appointment> findByUserIdAndAppointmentTimeAfterAndStatusOrderByAppointmentTimeAsc(
             UUID userId,
             LocalDateTime after,
             String status
     );
+
+    long countByUserId(UUID userId);
+
     long countByUserIdAndAppointmentTimeAfterAndStatus(UUID userId, LocalDateTime after, String status);
 }

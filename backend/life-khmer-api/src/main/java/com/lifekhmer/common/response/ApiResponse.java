@@ -1,2 +1,4 @@
 package com.lifekhmer.common.response;
-public record ApiResponse<T>(boolean success, String message, T data) { }
+
+public record ApiResponse<T>(boolean success, String message, T data) {
+}

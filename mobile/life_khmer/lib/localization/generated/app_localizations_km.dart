@@ -34,6 +34,24 @@ class AppLocalizationsKm extends AppLocalizations {
   String get navSettings => 'ការកំណត់';
 
   @override
+  String get onboardingFeature1 =>
+      'ស្វែងរកមុខម្ហូបខ្មែរ និងព័ត៌មានអាហារូបត្ថម្ភ';
+
+  @override
+  String get onboardingFeature2 =>
+      'តាមដានអាហារ រង្វាស់សុខភាព ថ្នាំ និងរោគសញ្ញា';
+
+  @override
+  String get onboardingFeature3 =>
+      'ស្កេនម្ហូបដោយ AI ដើម្បីប៉ាន់ស្មានអាហារូបត្ថម្ភរហ័ស';
+
+  @override
+  String get onboardingGetStarted => 'ចាប់ផ្តើម';
+
+  @override
+  String get onboardingSkip => 'រំលង';
+
+  @override
   String get guestWelcomeTitle => 'សូមស្វាគមន៍មកកាន់ LifeKhmer';
 
   @override
@@ -61,6 +79,26 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get guestContinueExploring => 'បន្តស្វែងយល់បន្ថែម';
+
+  @override
+  String get guestHealthTips => 'គន្លឹះសុខភាព';
+
+  @override
+  String get guestFeatureCatalogTitle => 'ស្វែងយល់បញ្ជីមុខម្ហូប';
+
+  @override
+  String get guestFeatureCatalogBody =>
+      'រកមើលមុខម្ហូបខ្មែរ និងព័ត៌មានអាហារូបត្ថម្ភដោយមិនចាំបាច់មានគណនី។';
+
+  @override
+  String get guestFeatureHealthTitle => 'ឧបករណ៍សុខភាពផ្ទាល់ខ្លួន';
+
+  @override
+  String get guestFeatureHealthBody =>
+      'បង្កើតគណនីដើម្បីកត់ត្រាអាហារ រង្វាស់សុខភាព ថ្នាំ ការណាត់ជួប និងរោគសញ្ញា។';
+
+  @override
+  String get guestExploreCatalog => 'រកមើលមុខម្ហូប';
 
   @override
   String get authSignIn => 'ចូលប្រើ';
@@ -91,6 +129,71 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get authSignOutConfirm => 'តើអ្នកពិតជាចង់ចាកចេញមែនទេ?';
+
+  @override
+  String get authWelcomeBack => 'សូមស្វាគមន៍ត្រឡប់មកវិញ';
+
+  @override
+  String get authSignInSubtitle =>
+      'ចូលប្រើដើម្បីចូលមើលកំណត់ត្រាសុខភាពរបស់អ្នក។';
+
+  @override
+  String get authCreateAccountSubtitle =>
+      'ចូលរួមជាមួយ LifeKhmer ដើម្បីចាប់ផ្តើមតាមដានសុខភាព។';
+
+  @override
+  String get authForgotPassword => 'ភ្លេចពាក្យសម្ងាត់?';
+
+  @override
+  String get authResetPassword => 'កំណត់ពាក្យសម្ងាត់ឡើងវិញ';
+
+  @override
+  String get authResetPasswordSubtitle =>
+      'បញ្ចូលអ៊ីមែលរបស់អ្នក ហើយយើងនឹងផ្ញើការណែនាំកំណត់ឡើងវិញ ប្រសិនបើមានគណនី។';
+
+  @override
+  String get authSendResetLink => 'ផ្ញើការណែនាំកំណត់ឡើងវិញ';
+
+  @override
+  String get authResetSent =>
+      'ប្រសិនបើមានគណនីសម្រាប់អ៊ីមែលនេះ ការណែនាំកំណត់ឡើងវិញត្រូវបានផ្ញើ។';
+
+  @override
+  String get authResetToken => 'កូដកំណត់ឡើងវិញ';
+
+  @override
+  String get authNewPassword => 'ពាក្យសម្ងាត់ថ្មី';
+
+  @override
+  String get authResetSuccess =>
+      'បានកំណត់ពាក្យសម្ងាត់ឡើងវិញដោយជោគជ័យ។ សូមចូលប្រើជាមួយពាក្យសម្ងាត់ថ្មី។';
+
+  @override
+  String get authBackToSignIn => 'ត្រឡប់ទៅចូលប្រើ';
+
+  @override
+  String get authEmailRequired => 'ត្រូវបញ្ចូលអ៊ីមែល';
+
+  @override
+  String get authEmailInvalid => 'បញ្ចូលអ៊ីមែលដែលត្រឹមត្រូវ';
+
+  @override
+  String get authPasswordRequired => 'ត្រូវបញ្ចូលពាក្យសម្ងាត់';
+
+  @override
+  String get authPasswordTooShort => 'ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៨ តួ';
+
+  @override
+  String get authFullNameRequired => 'ត្រូវបញ្ចូលឈ្មោះពេញ';
+
+  @override
+  String get authTokenRequired => 'ត្រូវបញ្ចូលកូដកំណត់ឡើងវិញ';
+
+  @override
+  String get authPasswordMinHint => 'យ៉ាងតិច ៨ តួ';
+
+  @override
+  String get authContinueAsGuest => 'បន្តជាភ្ញៀវ';
 
   @override
   String get dashGreeting => 'សួស្តី';
@@ -135,6 +238,61 @@ class AppLocalizationsKm extends AppLocalizations {
   String get dashNoRecordsYet => 'មិនទាន់មានកំណត់ត្រានៅឡើយទេ។';
 
   @override
+  String get dashToday => 'ថ្ងៃនេះ';
+
+  @override
+  String get dashViewDiary => 'មើលកំណត់ត្រាអាហារ';
+
+  @override
+  String get dashViewHealth => 'ប្រវត្តិសុខភាព';
+
+  @override
+  String get dashViewAll => 'មើលទាំងអស់';
+
+  @override
+  String get dashSettings => 'ការកំណត់';
+
+  @override
+  String get dashLogMeal => 'កត់ត្រាអាហារ';
+
+  @override
+  String get dashScanFood => 'ស្កេនម្ហូប';
+
+  @override
+  String get dashAddMeasurement => 'បន្ថែមរង្វាស់';
+
+  @override
+  String get dashLogSymptom => 'កត់ត្រារោគសញ្ញា';
+
+  @override
+  String get dashNoMealsYet => 'មិនទាន់មានអាហារបានកត់ត្រាទេ។';
+
+  @override
+  String get dashNoUpcomingAppointments => 'គ្មានការណាត់ជួបខាងមុខទេ។';
+
+  @override
+  String get dashMoreTools => 'ឧបករណ៍បន្ថែម';
+
+  @override
+  String get dashMedications => 'ថ្នាំ';
+
+  @override
+  String get dashAppointments => 'ការណាត់ជួប';
+
+  @override
+  String get dashSymptoms => 'រោគសញ្ញា';
+
+  @override
+  String get dashExploreNutrition => 'ស្វែងយល់អាហារូបត្ថម្ភ';
+
+  @override
+  String get dashGuestToolsTitle => 'អ្វីដែលអ្នកអាចធ្វើបានជាមួយគណនី';
+
+  @override
+  String get dashSignInBanner =>
+      'ចូលប្រើដើម្បីរក្សាទុកវឌ្ឍនភាព និងប្រើឧបករណ៍សុខភាពទាំងអស់។';
+
+  @override
   String get healthTitle => 'ការតាមដានសុខភាព';
 
   @override
@@ -156,10 +314,16 @@ class AppLocalizationsKm extends AppLocalizations {
   String get healthTypeTemperature => 'កម្តៅខ្លួន';
 
   @override
+  String get healthTypeOther => 'ផ្សេងៗ';
+
+  @override
   String get healthValue => 'តម្លៃ';
 
   @override
   String get healthDiastolic => 'សម្ពាធក្រោម (mmHg)';
+
+  @override
+  String get healthSystolic => 'សម្ពាធលើ (mmHg)';
 
   @override
   String get healthUnit => 'ឯកតា';
@@ -174,16 +338,60 @@ class AppLocalizationsKm extends AppLocalizations {
   String get healthHistory => 'ប្រវត្តិរង្វាស់';
 
   @override
+  String get healthHistoryEmpty => 'មិនទាន់មានរង្វាស់បានកត់ត្រាទេ។';
+
+  @override
+  String get healthRecordedAt => 'កត់ត្រានៅ';
+
+  @override
+  String get healthDeleteTitle => 'លុបរង្វាស់?';
+
+  @override
+  String get healthDeleteConfirm => 'រង្វាស់នេះនឹងត្រូវលុបជារៀងរហូត។';
+
+  @override
+  String get healthSaveSuccess => 'បានរក្សាទុករង្វាស់។';
+
+  @override
+  String get healthTrendSubtitle => 'ការអានចុងក្រោយ និងនិន្នាការ';
+
+  @override
+  String get healthLatest => 'ចុងក្រោយ';
+
+  @override
+  String get healthTrend => 'និន្នាការ';
+
+  @override
+  String get healthNoChartData => 'បន្ថែមរង្វាស់ដើម្បីមើលនិន្នាការ។';
+
+  @override
+  String get healthValueRequired => 'បញ្ចូលតម្លៃដែលត្រឹមត្រូវ';
+
+  @override
+  String get healthSecondaryValueRequired =>
+      'បញ្ចូលតម្លៃសម្ពាធក្រោមដែលត្រឹមត្រូវ';
+
+  @override
+  String get healthSelectDate => 'ពេលវេលាកត់ត្រា';
+
+  @override
   String get nutritionTitle => 'កំណត់ត្រាអាហារ';
 
   @override
   String get nutritionCatalog => 'បញ្ជីមុខម្ហូប';
 
   @override
+  String get nutritionCatalogSubtitle =>
+      'រកមើលមុខម្ហូបខ្មែរ និងអាហារូបត្ថម្ភក្នុង ១០០ ក្រាម។';
+
+  @override
   String get nutritionSearchPlaceholder => 'ស្វែងរកមុខម្ហូបខ្មែរ...';
 
   @override
-  String get nutritionAddToDiary => 'កត់ត្រាអាហារ';
+  String get nutritionSearchLabel => 'ស្វែងរកមុខម្ហូប';
+
+  @override
+  String get nutritionAddToDiary => 'កត់ត្រាក្នុងកំណត់ត្រា';
 
   @override
   String get nutritionMealType => 'ពេលអាហារ';
@@ -213,6 +421,71 @@ class AppLocalizationsKm extends AppLocalizations {
   String get nutritionPer100g => 'ក្នុង ១០០ ក្រាម';
 
   @override
+  String get nutritionNoFoods => 'រកមិនឃើញមុខម្ហូបទេ។';
+
+  @override
+  String get nutritionFoodDetails => 'ព័ត៌មានលម្អិតមុខម្ហូប';
+
+  @override
+  String get nutritionDiary => 'កំណត់ត្រាអាហារថ្ងៃនេះ';
+
+  @override
+  String get nutritionDiarySubtitle =>
+      'តាមដានអាហារ និងសារធាតុចិញ្ចឹមប្រចាំថ្ងៃ។';
+
+  @override
+  String get nutritionNoMealsToday =>
+      'មិនទាន់មានអាហារបានកត់ត្រាសម្រាប់ថ្ងៃនេះទេ។';
+
+  @override
+  String get nutritionPortionInvalid => 'បញ្ចូលបរិមាណច្រើនជាង ០។';
+
+  @override
+  String get nutritionSelectMealType => 'ជ្រើសរើសពេលអាហារ';
+
+  @override
+  String get nutritionMealLogged => 'បានកត់ត្រាអាហារ។';
+
+  @override
+  String get nutritionFoodRequired => 'សូមជ្រើសរើសមុខម្ហូប។';
+
+  @override
+  String get nutritionNoteOptional => 'កំណត់សម្គាល់ (ជម្រើស)';
+
+  @override
+  String get nutritionDailySummary => 'សង្ខេបប្រចាំថ្ងៃ';
+
+  @override
+  String get nutritionDeleteMealTitle => 'លុបអាហារ?';
+
+  @override
+  String get nutritionDeleteMealConfirm => 'ដកអាហារនេះចេញពីកំណត់ត្រារបស់អ្នក?';
+
+  @override
+  String get nutritionMealDetails => 'ព័ត៌មានលម្អិតអាហារ';
+
+  @override
+  String get nutritionViewFood => 'មើលព័ត៌មានលម្អិត';
+
+  @override
+  String get nutritionPerServing => 'ក្នុងមួយចំណែក';
+
+  @override
+  String get nutritionEstimatedPortion => 'បរិមាណប៉ាន់ស្មាន (ក្រាម)';
+
+  @override
+  String get nutritionCustomName => 'ឈ្មោះមុខម្ហូបផ្ទាល់ខ្លួន (ជម្រើស)';
+
+  @override
+  String get nutritionOfflineCache => 'កំពុងបង្ហាញមុខម្ហូបដែលបានរក្សាទុក។';
+
+  @override
+  String get nutritionLoggedAt => 'កត់ត្រានៅ';
+
+  @override
+  String get nutritionSelectDate => 'ជ្រើសរើសថ្ងៃ';
+
+  @override
   String get scanTitle => 'AI ស្កេនម្ហូប';
 
   @override
@@ -240,6 +513,46 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get scanConfirmAndSave => 'យល់ព្រម & កត់ត្រាក្នុងកំណត់ត្រា';
+
+  @override
+  String get scanImageRequired => 'សូមជ្រើសរើស ឬថតរូបភាពជាមុនសិន។';
+
+  @override
+  String get scanChangeImage => 'ប្តូររូបភាព';
+
+  @override
+  String get scanResultTitle => 'លទ្ធផលវិភាគ';
+
+  @override
+  String get scanRetry => 'សាកម្តងទៀត';
+
+  @override
+  String get scanConfirmPortion => 'បរិមាណបញ្ជាក់ (ក្រាម)';
+
+  @override
+  String get scanSaveMeal => 'រក្សាទុកអាហារ';
+
+  @override
+  String get scanSaveSuccess => 'បានរក្សាទុកអាហារពីការស្កេន។';
+
+  @override
+  String get scanErrorConfig =>
+      'AI ស្កេនមិនទាន់បានកំណត់ទេ។ សូមព្យាយាមម្តងទៀតក្រោយ។';
+
+  @override
+  String get scanStartOver => 'ស្កេនមុខម្ហូបផ្សេង';
+
+  @override
+  String get scanSelectMealType => 'ជ្រើសរើសពេលអាហារ';
+
+  @override
+  String get scanChooseImage => 'ជ្រើសរើសរូបភាព';
+
+  @override
+  String get scanCustomFoodName => 'ឈ្មោះមុខម្ហូបផ្ទាល់ខ្លួន (ជម្រើស)';
+
+  @override
+  String get scanMealNotes => 'កំណត់សម្គាល់ (ជម្រើស)';
 
   @override
   String get medTitle => 'ការគ្រប់គ្រងថ្នាំ';
@@ -272,6 +585,57 @@ class AppLocalizationsKm extends AppLocalizations {
   String get medNoActive => 'គ្មានថ្នាំកំពុងប្រើប្រាស់ទេ។';
 
   @override
+  String get medActiveBadge => 'កំពុងប្រើ';
+
+  @override
+  String get medInactiveBadge => 'ឈប់ប្រើ';
+
+  @override
+  String get medLogSuccess => 'បានកត់ត្រាថាបានលេបថ្នាំ។';
+
+  @override
+  String get medDeleteConfirm => 'លុបថ្នាំនេះ និងកាលវិភាគរបស់វា?';
+
+  @override
+  String get medDeleteTitle => 'លុបថ្នាំ?';
+
+  @override
+  String get medNameRequired => 'ត្រូវបញ្ចូលឈ្មោះថ្នាំ';
+
+  @override
+  String get medDosageRequired => 'ត្រូវបញ្ចូលកម្រិតប្រើ';
+
+  @override
+  String get medFrequencyRequired => 'ត្រូវបញ្ចូលភាពញឹកញាប់';
+
+  @override
+  String get medStartRequired => 'ត្រូវបញ្ចូលថ្ងៃចាប់ផ្តើម';
+
+  @override
+  String get medLogsTitle => 'ប្រវត្តិការលេបថ្នាំ';
+
+  @override
+  String get medNoLogs => 'មិនទាន់មានកំណត់ត្រាលេបថ្នាំទេ។';
+
+  @override
+  String get medTakenAt => 'លេបនៅ';
+
+  @override
+  String get medStatusTaken => 'បានលេប';
+
+  @override
+  String get medStatusMissed => 'ខកខាន';
+
+  @override
+  String get medStatusSkipped => 'បានរំលង';
+
+  @override
+  String get medCreateSuccess => 'បានបន្ថែមថ្នាំ។';
+
+  @override
+  String get medToday => 'ថ្នាំប្រចាំថ្ងៃនេះ';
+
+  @override
   String get apptTitle => 'ការណាត់ជួបគ្រូពេទ្យ';
 
   @override
@@ -294,6 +658,60 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get apptNoUpcoming => 'គ្មានការណាត់ជួបខាងមុខទេ។';
+
+  @override
+  String get apptUpcomingTab => 'ខាងមុខ';
+
+  @override
+  String get apptPastTab => 'កន្លងមក';
+
+  @override
+  String get apptNotes => 'កំណត់សម្គាល់ (ជម្រើស)';
+
+  @override
+  String get apptReminderLabel => 'ការរំលឹក (នាទីមុន)';
+
+  @override
+  String get apptStatusScheduled => 'បានកំណត់';
+
+  @override
+  String get apptStatusCancelled => 'បានបោះបង់';
+
+  @override
+  String get apptStatusCompleted => 'បានបញ្ចប់';
+
+  @override
+  String get apptDoctorRequired => 'ត្រូវបញ្ចូលឈ្មោះវេជ្ជបណ្ឌិត';
+
+  @override
+  String get apptFacilityRequired => 'ត្រូវបញ្ចូលមន្ទីរពេទ្យ ឬគ្លីនិក';
+
+  @override
+  String get apptPurposeRequired => 'ត្រូវបញ្ចូលគោលបំណង';
+
+  @override
+  String get apptTimeFuture => 'ជ្រើសរើសកាលបរិច្ឆេទ និងម៉ោងខាងមុខ';
+
+  @override
+  String get apptCreateSuccess => 'បានកំណត់ការណាត់ជួប។';
+
+  @override
+  String get apptCancelTitle => 'បោះបង់ការណាត់ជួប?';
+
+  @override
+  String get apptCancelConfirm => 'ការណាត់ជួបនេះនឹងត្រូវសម្គាល់ថាបានបោះបង់។';
+
+  @override
+  String get apptCancelSuccess => 'បានបោះបង់ការណាត់ជួប។';
+
+  @override
+  String get apptNoPast => 'គ្មានការណាត់ជួបកន្លងមកទេ។';
+
+  @override
+  String get apptSelectDateTime => 'ជ្រើសរើសកាលបរិច្ឆេទ & ម៉ោង';
+
+  @override
+  String get apptChangeDateTime => 'ប្តូរ';
 
   @override
   String get symptomTitle => 'ការកត់ត្រារោគសញ្ញា';
@@ -320,7 +738,89 @@ class AppLocalizationsKm extends AppLocalizations {
   String get symptomNoRecords => 'គ្មានរោគសញ្ញាដែលបានកត់ត្រាទេ។';
 
   @override
+  String get symptomNotes => 'កំណត់សម្គាល់ (ជម្រើស)';
+
+  @override
+  String get symptomRecordedAt => 'តើវាកើតឡើងនៅពេលណា?';
+
+  @override
+  String get symptomNameRequired => 'ត្រូវបញ្ចូលឈ្មោះរោគសញ្ញា';
+
+  @override
+  String get symptomSeverityRequired => 'ត្រូវជ្រើសរើសកម្រិតធ្ងន់ធ្ងរ';
+
+  @override
+  String get symptomRecordedAtRequired => 'ជ្រើសរើសកាលបរិច្ឆេទ និងម៉ោង';
+
+  @override
+  String get symptomSaveSuccess => 'បានកត់ត្រារោគសញ្ញា។';
+
+  @override
+  String get symptomDeleteTitle => 'លុបកំណត់ត្រារោគសញ្ញា?';
+
+  @override
+  String get symptomDeleteConfirm =>
+      'កំណត់ត្រារោគសញ្ញានេះនឹងត្រូវលុបជារៀងរហូត។';
+
+  @override
+  String get symptomHistorySubtitle => 'កំណត់ត្រារោគសញ្ញាថ្មីៗ';
+
+  @override
+  String get symptomSelectDateTime => 'ជ្រើសរើសកាលបរិច្ឆេទ & ម៉ោង';
+
+  @override
+  String get symptomLoggedAt => 'កត់ត្រានៅ';
+
+  @override
+  String get profileTitle => 'គណនី';
+
+  @override
+  String get profileSubtitle => 'គ្រប់គ្រងព័ត៌មានសុខភាពផ្ទាល់ខ្លួនរបស់អ្នក';
+
+  @override
+  String get profileEditTitle => 'កែសម្រួលគណនី';
+
+  @override
+  String get profileGender => 'ភេទ';
+
+  @override
+  String get profileGenderOptional => 'ភេទ (ជម្រើស)';
+
+  @override
+  String get profileHeight => 'កម្ពស់ (សង់ទីម៉ែត្រ)';
+
+  @override
+  String get profileWeight => 'ទម្ងន់ (គីឡូក្រាម)';
+
+  @override
+  String get profilePreferredLanguage => 'ភាសាដែលចូលចិត្ត';
+
+  @override
+  String get profileSaveSuccess => 'បានធ្វើបច្ចុប្បន្នភាពគណនី។';
+
+  @override
+  String get profileInvalidHeight => 'បញ្ចូលកម្ពស់ដែលត្រឹមត្រូវ';
+
+  @override
+  String get profileInvalidWeight => 'បញ្ចូលទម្ងន់ដែលត្រឹមត្រូវ';
+
+  @override
+  String get profileAccountSection => 'គណនី';
+
+  @override
+  String get profileHealthSection => 'ព័ត៌មានសុខភាព';
+
+  @override
+  String get profileNotSet => 'មិនបានកំណត់';
+
+  @override
+  String get profileSelectDob => 'ជ្រើសរើសថ្ងៃខែឆ្នាំ';
+
+  @override
   String get settingsTitle => 'ការកំណត់';
+
+  @override
+  String get settingsSubtitle => 'ភាសា រូបរាង និងព័ត៌មានកម្មវិធី';
 
   @override
   String get settingsLanguage => 'ភាសា';
@@ -330,6 +830,12 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get settingsLanguageKm => 'ភាសាខ្មែរ (Khmer)';
+
+  @override
+  String get settingsLanguageSubtitle => 'ជ្រើសរើសភាសាបង្ហាញកម្មវិធី';
+
+  @override
+  String get settingsLanguageChanged => 'បានប្តូរភាសា។';
 
   @override
   String get settingsTheme => 'រូបរាង';
@@ -344,10 +850,30 @@ class AppLocalizationsKm extends AppLocalizations {
   String get settingsThemeSystem => 'តាមប្រព័ន្ធ';
 
   @override
+  String get settingsThemeSubtitle => 'ជ្រើសរើសរូបរាងពន្លឺ ងងឹត ឬតាមប្រព័ន្ធ';
+
+  @override
+  String get settingsAppearance => 'រូបរាង';
+
+  @override
   String get settingsAbout => 'អំពី LifeKhmer';
 
   @override
+  String get settingsAboutSubtitle =>
+      'LifeKhmer ជួយជនជាតិខ្មែរគ្រប់គ្រងអាហារូបត្ថម្ភ និងសុខភាព។';
+
+  @override
   String get settingsPrivacy => 'គោលការណ៍ឯកជនភាព និងសុវត្ថិភាព';
+
+  @override
+  String get settingsPrivacyBody =>
+      'កំណត់ត្រាសុខភាពរបស់អ្នកត្រូវបានការពារដោយសំណើដែលតម្រូវឱ្យមានការផ្ទៀងផ្ទាត់។ តម្រៃសំខាន់ត្រូវបានរក្សាទុកក្នុងឧបករណ៍ដែលមានសុវត្ថិភាព និងលុបចោលពេលចាកចេញ។';
+
+  @override
+  String get settingsVersion => 'កំណែ 1.0.0';
+
+  @override
+  String get settingsGuestNote => 'ការកំណត់អាចប្រើបានទាំងពេលប្រើជាភ្ញៀវ។';
 
   @override
   String get commonCancel => 'បោះបង់';
@@ -369,4 +895,104 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get commonSuccess => 'ប្រតិបត្តិការបានជោគជ័យ។';
+
+  @override
+  String get commonRetry => 'ព្យាយាមម្តងទៀត';
+
+  @override
+  String get commonClose => 'បិទ';
+
+  @override
+  String get commonConfirm => 'បញ្ជាក់';
+
+  @override
+  String get commonBack => 'ត្រឡប់ក្រោយ';
+
+  @override
+  String get commonNext => 'បន្ទាប់';
+
+  @override
+  String get commonDone => 'រួចរាល់';
+
+  @override
+  String get commonSearch => 'ស្វែងរក';
+
+  @override
+  String get commonClear => 'សម្អាត';
+
+  @override
+  String get commonRequired => 'ចាំបាច់';
+
+  @override
+  String get commonOptional => 'ជម្រើស';
+
+  @override
+  String get commonOffline => 'អ្នកមិនមានអ៊ីនធឺណិតទេ។';
+
+  @override
+  String get commonNoData => 'គ្មានទិន្នន័យទេ។';
+
+  @override
+  String get commonKcal => 'kcal';
+
+  @override
+  String get commonGrams => 'ក្រាម';
+
+  @override
+  String get commonSelectDate => 'ជ្រើសរើសកាលបរិច្ឆេទ';
+
+  @override
+  String get commonSelectTime => 'ជ្រើសរើសម៉ោង';
+
+  @override
+  String get commonToday => 'ថ្ងៃនេះ';
+
+  @override
+  String get commonDeleteTitle => 'លុប';
+
+  @override
+  String get errorNetwork =>
+      'មិនអាចភ្ជាប់បានទេ។ សូមពិនិត្យការភ្ជាប់អ៊ីនធឺណិតរបស់អ្នក។';
+
+  @override
+  String get errorTimeout => 'សំណើបានផុតពេល។ សូមព្យាយាមម្តងទៀត។';
+
+  @override
+  String get errorUnauthorized => 'សូមចូលប្រើដើម្បីបន្ត។';
+
+  @override
+  String get errorForbidden => 'អ្នកមិនមានសិទ្ធិធ្វើបែបនេះទេ។';
+
+  @override
+  String get errorNotFound => 'រកមិនឃើញធាតុដែលស្នើសុំទេ។';
+
+  @override
+  String get errorValidation =>
+      'សូមពិនិត្យព័ត៌មានដែលបានបញ្ចូល ហើយព្យាយាមម្តងទៀត។';
+
+  @override
+  String get errorConflict => 'ព័ត៌មាននេះមានរួចហើយ។';
+
+  @override
+  String get errorServer =>
+      'ម៉ាស៊ីនមេមិនអាចបញ្ចប់សំណើបានទេ។ សូមព្យាយាមម្តងទៀត។';
+
+  @override
+  String get errorUnavailable =>
+      'សេវាកម្មនេះមិនស្ថិតក្នុងស្ថានភាពប្រើប្រាស់ជាបណ្តោះអាសន្នទេ។ សូមព្យាយាមម្តងទៀតក្រោយ។';
+
+  @override
+  String get errorUnknown => 'មានបញ្ហាអ្វីមួយ។ សូមព្យាយាមម្តងទៀត។';
+
+  @override
+  String get healthMeasurementType => 'ប្រភេទរង្វាស់សុខភាព';
+
+  @override
+  String get authSignOutAll => 'ចាកចេញពីឧបករណ៍ទាំងអស់';
+
+  @override
+  String get nutritionMeals => 'អាហារ';
+
+  @override
+  String get scanAnalyze => 'វិភាគម្ហូប';
 }

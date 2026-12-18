@@ -7,7 +7,11 @@ import com.lifekhmer.common.response.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/accounts")
@@ -24,7 +28,8 @@ public class AccountController {
     }
 
     @PutMapping("/me")
-    public ResponseEntity<ApiResponse<ProfileResponse>> update(@Valid @RequestBody UpdateProfileRequest request) {
+    public ResponseEntity<ApiResponse<ProfileResponse>> update(
+            @Valid @RequestBody UpdateProfileRequest request) {
         return ResponseEntity.ok(
                 new ApiResponse<>(true, "Profile updated", userService.updateCurrentProfile(request))
         );

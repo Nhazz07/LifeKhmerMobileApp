@@ -10,16 +10,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class AuthMapper {
 
-    public User toUserEntity(RegisterRequest request){
+    public User toUserEntity(RegisterRequest request) {
         User user = new User();
-
-        user.setFullName(request.fullName());
+        user.setFullName(request.fullName().trim());
         user.setDateOfBirth(request.dateOfBirth());
-
         return user;
     }
 
-    public RegisterResponse toRegisterResponse(User user, Account account){
+    public RegisterResponse toRegisterResponse(User user, Account account) {
         return new RegisterResponse(
                 user.getId(),
                 account.getId(),
