@@ -873,6 +873,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGuestNote => 'Settings are available in guest mode too.';
 
   @override
+  String get settingsServer => 'Server';
+
+  @override
+  String get settingsServerSubtitle => 'Backend address used by the app';
+
+  @override
+  String get settingsServerUrl => 'Server URL';
+
+  @override
+  String get settingsServerUrlHint => 'http://192.168.1.10:8090/api/v1/';
+
+  @override
+  String get settingsServerUrlHelp =>
+      'Use your computer\'s LAN IP on the same Wi-Fi, or your deployed HTTPS URL. On an Android emulator, 10.0.2.2 reaches your computer.';
+
+  @override
+  String get settingsServerUrlInvalid =>
+      'Enter a valid http:// or https:// URL';
+
+  @override
+  String get settingsServerUrlSaved => 'Server address updated.';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override

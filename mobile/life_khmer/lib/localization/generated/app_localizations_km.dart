@@ -876,6 +876,30 @@ class AppLocalizationsKm extends AppLocalizations {
   String get settingsGuestNote => 'ការកំណត់អាចប្រើបានទាំងពេលប្រើជាភ្ញៀវ។';
 
   @override
+  String get settingsServer => 'ម៉ាស៊ីនមេ';
+
+  @override
+  String get settingsServerSubtitle => 'អាសយដ្ឋាន backend ដែលកម្មវិធីប្រើ';
+
+  @override
+  String get settingsServerUrl => 'URL ម៉ាស៊ីនមេ';
+
+  @override
+  String get settingsServerUrlHint => 'http://192.168.1.10:8090/api/v1/';
+
+  @override
+  String get settingsServerUrlHelp =>
+      'ប្រើ IP ក្នុងបណ្តាញ LAN របស់កុំព្យូទ័រនៅ Wi-Fi តែមួយ ឬ URL HTTPS ដែលបានដាក់ផ្សាយ។ លើ Android emulator សូមប្រើ 10.0.2.2។';
+
+  @override
+  String get settingsServerUrlInvalid =>
+      'សូមបញ្ចូល URL http:// ឬ https:// ត្រឹមត្រូវ';
+
+  @override
+  String get settingsServerUrlSaved =>
+      'បានធ្វើបច្ចុប្បន្នភាពអាសយដ្ឋានម៉ាស៊ីនមេ។';
+
+  @override
   String get commonCancel => 'បោះបង់';
 
   @override

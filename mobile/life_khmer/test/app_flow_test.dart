@@ -253,6 +253,40 @@ void main() {
     }
   });
 
+  testWidgets('login screen lets the user change the server URL', (
+    tester,
+  ) async {
+    final harness = await pumpApp(
+      tester,
+      baseHandler,
+      preferences: const {'onboarding_seen': true},
+    );
+    expect(find.byType(LoginScreen), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.dns_outlined));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(AlertDialog);
+    final field = find.descendant(
+      of: dialog,
+      matching: find.byType(TextFormField),
+    );
+    await tester.enterText(field, 'http://192.168.1.50:8090');
+    await tester.tap(
+      find.descendant(
+        of: dialog,
+        matching: find.widgetWithText(FilledButton, _km.commonSave),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      harness.preferences.getString('api_base_url'),
+      'http://192.168.1.50:8090/api/v1/',
+    );
+    expect(find.text(_km.settingsServerUrlSaved), findsOneWidget);
+  });
+
   testWidgets('failed login stays on login and shows a safe error', (
     tester,
   ) async {

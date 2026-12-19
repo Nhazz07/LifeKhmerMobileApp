@@ -45,10 +45,48 @@ From `mobile/life_khmer`:
 
 ```bash
 flutter pub get
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8090/api/v1/
+flutter run
 ```
 
-`http://10.0.2.2:8090/api/v1/` is the default and is the Android emulator route to the host machine. For Linux desktop or other local targets use `--dart-define=API_BASE_URL=http://localhost:8090/api/v1/` (keep `/api/v1/` as the Dio base path; endpoint paths are relative). A physical device must use an API URL reachable on the LAN; release builds must use HTTPS. Never point a device at `localhost` unless the server runs on that device.
+Without configuration, an Android build defaults to `http://10.0.2.2:8090/api/v1/` (the Android emulator route to the host machine) and every other platform defaults to `http://localhost:8090/api/v1/`. Override the default at build time with `--dart-define=API_BASE_URL=...` (keep `/api/v1/` as the path; endpoint paths are relative), or change it at runtime in the app: tap the server icon on the Login screen or open Settings → Server → Server URL. The saved URL is persisted on the device and takes precedence over the build default.
+
+- **Android emulator:** use the default `http://10.0.2.2:8090/api/v1/`.
+- **Physical Android over USB:** enable USB debugging, connect the phone, run `adb reverse tcp:8090 tcp:8090` on the computer, then set the in-app Server URL to `http://127.0.0.1:8090/api/v1/` (or build with `--dart-define=API_BASE_URL=http://127.0.0.1:8090/api/v1/`). `adb reverse` only works while USB is connected.
+- **Physical Android on Wi-Fi:** find the computer's LAN IP (for example with `hostname -I`), make sure port `8090` is allowed through the firewall, and set the Server URL to `http://<LAN-IP>:8090/api/v1/`.
+- **Linux desktop or web:** the default `http://localhost:8090/api/v1/` works. For web, add the browser origin to `CORS_ALLOWED_ORIGINS` on the backend.
+- **Deployed backend:** set the Server URL or `API_BASE_URL` to its HTTPS address, for example `https://api.example.com/api/v1/`.
+
+Debug and profile Android builds permit cleartext HTTP for local development (`android/app/src/debug` and `android/app/src/profile` manifests). Release builds block cleartext HTTP, so production must use HTTPS.
+
+### Install on a physical phone over USB
+
+```bash
+flutter devices
+flutter build apk --debug
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+```
+
+You can also use `flutter install -d <device-id>`. After installing, open the app, tap the server icon on the Login screen, and enter the reachable backend URL described above. For a release install pointed at a deployed HTTPS backend:
+
+```bash
+flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com/api/v1/
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+```
+
+### Deploy the backend
+
+The API can run anywhere that provides Java 21 (or Docker) and PostgreSQL. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, a base64 `JWT_SECRET` of at least 32 bytes, `JWT_EXPIRATION`, `JWT_REFRESH_TOKEN`, and `CORS_ALLOWED_ORIGINS`; optional keys are documented in `.env.example`. Flyway migrations `V1`–`V9` run on startup. The server listens on `PORT` when set (default `8090`). The root `Dockerfile` builds the executable jar and runs it with Java 21; it does not bundle `.env`, so configure secrets through the hosting platform's environment variables.
+
+For a self-contained local Docker deployment (PostgreSQL + API):
+
+```bash
+cd backend/life-khmer-api
+cp .env.example .env  # then replace JWT_SECRET and any other needed values
+docker compose -f infrastructure/docker/docker-compose.yml up --build -d
+curl http://localhost:8090/actuator/health
+```
+
+The Compose file loads `backend/life-khmer-api/.env` into the API container and overrides the database settings to use the bundled PostgreSQL service. Set `API_PORT` or `POSTGRES_PORT` if `8090` or `5432` are already in use on the host.
 
 The app starts with onboarding, then offers guest exploration or authentication. The default UI language is Khmer; users can switch to English in Settings. Guests can browse public content and the food catalog; protected actions redirect to `/auth-required`.
 

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/navigation/auth_gate_service.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/server_url_dialog.dart';
 import '../presentation/auth_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -58,7 +59,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        actions: [
+          IconButton(
+            tooltip: l10n.settingsServerUrl,
+            onPressed: () => showServerUrlDialog(context, ref),
+            icon: const Icon(Icons.dns_outlined),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

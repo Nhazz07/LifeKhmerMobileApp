@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/api_base_url_controller.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/server_url_dialog.dart';
 import '../../authentication/presentation/auth_controller.dart';
 import '../presentation/settings_controller.dart';
 
@@ -131,6 +133,36 @@ class SettingsScreen extends ConsumerWidget {
                         .setThemeMode(ThemeMode.dark),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            SectionHeader(title: l10n.settingsServer),
+            const SizedBox(height: 4),
+            Text(
+              l10n.settingsServerSubtitle,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 8),
+            AppCard(
+              padding: const EdgeInsets.all(8),
+              child: ListTile(
+                onTap: () => showServerUrlDialog(context, ref),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                leading: Icon(
+                  Icons.dns_outlined,
+                  color: theme.colorScheme.primary,
+                ),
+                title: Text(l10n.settingsServerUrl),
+                subtitle: Text(
+                  ref.watch(apiBaseUrlProvider),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
               ),
             ),
             const SizedBox(height: 24),

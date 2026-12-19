@@ -1,12 +1,6 @@
 # API integration
 
-The mobile client talks to the Spring Boot API at `/api/v1/` using local JWT authentication. Set the base URL at build/run time:
-
-```bash
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8090/api/v1/
-```
-
-`10.0.2.2` is the Android emulator host alias. For Linux desktop use `http://localhost:8090/api/v1/`; physical devices need a reachable LAN URL, and production must use HTTPS. Firebase ID tokens are not supported by this backend.
+The mobile client talks to the Spring Boot API at `/api/v1/` using local JWT authentication. The base URL defaults to `http://10.0.2.2:8090/api/v1/` on Android (emulator host alias) and `http://localhost:8090/api/v1/` elsewhere. Override it at build/run time with `--dart-define=API_BASE_URL=...`, or at runtime via Login/Settings → Server URL (persisted in shared preferences and normalized to always end with `/api/v1/` or a trailing slash). Physical devices need a reachable LAN, `adb reverse`, or deployed HTTPS URL; production must use HTTPS. Firebase ID tokens are not supported by this backend.
 
 ## Transport and error behavior
 

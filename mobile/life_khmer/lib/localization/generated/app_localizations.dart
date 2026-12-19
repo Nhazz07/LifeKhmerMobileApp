@@ -1784,6 +1784,48 @@ abstract class AppLocalizations {
   /// **'Settings are available in guest mode too.'**
   String get settingsGuestNote;
 
+  /// No description provided for @settingsServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get settingsServer;
+
+  /// No description provided for @settingsServerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backend address used by the app'**
+  String get settingsServerSubtitle;
+
+  /// No description provided for @settingsServerUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Server URL'**
+  String get settingsServerUrl;
+
+  /// No description provided for @settingsServerUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'http://192.168.1.10:8090/api/v1/'**
+  String get settingsServerUrlHint;
+
+  /// No description provided for @settingsServerUrlHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your computer\'s LAN IP on the same Wi-Fi, or your deployed HTTPS URL. On an Android emulator, 10.0.2.2 reaches your computer.'**
+  String get settingsServerUrlHelp;
+
+  /// No description provided for @settingsServerUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid http:// or https:// URL'**
+  String get settingsServerUrlInvalid;
+
+  /// No description provided for @settingsServerUrlSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address updated.'**
+  String get settingsServerUrlSaved;
+
   /// No description provided for @commonCancel.
   ///
   /// In en, this message translates to:

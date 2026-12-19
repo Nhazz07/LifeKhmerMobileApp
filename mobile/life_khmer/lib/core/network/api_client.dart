@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../config/api_base_url_controller.dart';
 import '../config/app_config.dart';
 import '../storage/providers.dart';
 import '../storage/token_storage.dart';
@@ -9,13 +10,13 @@ import 'api_failure.dart';
 class ApiClient {
   ApiClient(
     this._tokenStorage, {
-    String baseUrl = AppConfig.apiBaseUrl,
+    String? baseUrl,
     Dio? client,
   }) : dio =
            client ??
            Dio(
              BaseOptions(
-               baseUrl: baseUrl,
+               baseUrl: baseUrl ?? AppConfig.defaultApiBaseUrl,
                connectTimeout: const Duration(seconds: 12),
                sendTimeout: const Duration(seconds: 20),
                receiveTimeout: const Duration(seconds: 45),
@@ -118,6 +119,13 @@ class ApiClient {
     }
   }
 
+  void updateBaseUrl(String baseUrl) {
+    final normalized = AppConfig.normalizeApiBaseUrl(baseUrl);
+    if (normalized != null) {
+      dio.options.baseUrl = normalized;
+    }
+  }
+
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) async {
     try {
       final response = await dio.get<dynamic>(path, queryParameters: query);
@@ -196,7 +204,13 @@ class ApiClient {
 }
 
 final apiClientProvider = Provider<ApiClient>((ref) {
-  final client = ApiClient(ref.watch(tokenStorageProvider));
+  final client = ApiClient(
+    ref.watch(tokenStorageProvider),
+    baseUrl: ref.read(apiBaseUrlProvider),
+  );
+  ref.listen<String>(apiBaseUrlProvider, (_, next) {
+    client.updateBaseUrl(next);
+  });
   ref.onDispose(() {
     client.dio.close(force: true);
   });
