@@ -1,6 +1,6 @@
 # Flutter testing and verification
 
-All commands below were run from `mobile/life_khmer` unless noted. Final verified date: 2026-12-18.
+All commands below were run from `mobile/life_khmer` unless noted. Final verified date: 2026-12-19.
 
 ## Commands and results
 
@@ -15,11 +15,11 @@ flutter build linux --debug
 Verified results:
 
 - `flutter analyze`: `No issues found!`
-- `flutter test`: **26 tests passed** across 5 test files plus `test_support.dart` helpers (the obsolete template `widget_test.dart` was removed).
+- `flutter test`: **28 tests passed** across 5 test files plus `test_support.dart` helpers (the obsolete template `widget_test.dart` was removed).
 - `flutter build apk --debug`: succeeded; APK at `build/app/outputs/flutter-apk/app-debug.apk`.
 - `flutter build linux --debug`: succeeded; bundle under `build/linux/x64/debug/bundle/life_khmer`.
 
-Backend from `backend/life-khmer-api` with Java 21 (`./mvnw test`): **56 tests across 15 test classes, 0 failures, 0 errors, 0 skipped**. The integration test starts PostgreSQL 17 via Testcontainers and runs all 8 Flyway migrations (`V1`–`V8`).
+Backend from `backend/life-khmer-api` with Java 21 (`./mvnw test`): **56 tests across 15 test classes, 0 failures, 0 errors, 0 skipped**. The integration test starts PostgreSQL 17 via Testcontainers and runs all 9 Flyway migrations (`V1`–`V9`).
 
 ## Flutter test coverage
 
@@ -29,8 +29,8 @@ Tests use `test/test_support.dart` helpers: an in-memory Drift database, mocked 
   - `PageResult` parsing from Spring page envelopes, next-page inference, and missing-data handling.
   - `ApiFailure` mapping for Dio/HTTP errors and status codes without leaking raw payloads; every failure kind maps to a safe localized message.
   - API date/time formatting helpers.
-  - Domain JSON parsing for health, nutrition, account, medication, appointment, symptom, and scan models.
-  - Localized domain labels and English/Khmer ARB key parity (identical non-empty key sets).
+  - Domain JSON parsing for health, nutrition (including `nameKm`), account, medication, appointment, symptom, and scan models.
+  - Localized domain labels, Khmer names/image asset mapping for the eight seeded Cambodian dishes, and English/Khmer ARB key parity (identical non-empty key sets).
 - `test/api_client_test.dart`
   - Bearer token attachment and envelope unwrapping.
   - Single refresh on `401`, persisted rotated tokens, single retry.
@@ -40,14 +40,15 @@ Tests use `test/test_support.dart` helpers: an in-memory Drift database, mocked 
 - `test/repository_test.dart`
   - `AuthRepository`: login token/user persistence and logout clearing private session.
   - `AuthRepository`: registration with profile fields followed by login.
-  - `NutritionRepository`: cached catalog fallback, offline search, cached food detail, multipart meal/analysis paths.
+  - `NutritionRepository`: cached catalog fallback, offline search by English or Khmer names, cached food detail, multipart meal/analysis paths.
   - `DashboardRepository`: summary parsing, per-user cache fallback, guest info, public health tips.
   - `FoodAnalysisRepository`: multipart analysis upload and meal confirmation.
 - `test/settings_controller_test.dart`
-  - English/system defaults and persisted language/theme updates.
+  - Defaults to Khmer/system and persists language/theme updates.
 - `test/app_flow_test.dart`
   - Fresh-install onboarding and persisted guest mode.
   - Guest bottom-navigation gate and auth-required sheet; system back does not dismiss; "continue as guest" returns to root.
+  - Guest food catalog renders Khmer dish names and the bundled image asset in the default Khmer locale.
   - Pending protected route resumes exactly once after login.
   - Failed login stays on login with a safe localized error.
 

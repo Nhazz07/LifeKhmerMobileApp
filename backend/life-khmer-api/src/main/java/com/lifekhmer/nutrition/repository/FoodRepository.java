@@ -11,5 +11,8 @@ public interface FoodRepository extends JpaRepository<Food, UUID> {
 
     boolean existsByNormalizedName(String normalizedName);
 
-    Page<Food> findByNormalizedNameContaining(String query, Pageable pageable);
+    Page<Food> findByNormalizedNameContainingOrNameKmContainingIgnoreCase(
+            String normalizedName,
+            String nameKm,
+            Pageable pageable);
 }

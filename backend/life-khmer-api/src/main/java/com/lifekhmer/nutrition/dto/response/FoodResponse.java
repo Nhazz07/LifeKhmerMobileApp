@@ -6,6 +6,7 @@ import java.util.UUID;
 public record FoodResponse(
         UUID id,
         String name,
+        String nameKm,
         BigDecimal caloriesPer100g,
         BigDecimal proteinPer100g,
         BigDecimal carbohydratesPer100g,

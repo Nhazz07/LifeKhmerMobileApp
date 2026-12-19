@@ -23,7 +23,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   late final TextEditingController _heightController;
   late final TextEditingController _weightController;
   DateTime? _dateOfBirth;
-  String _preferredLanguage = 'en';
+  String _preferredLanguage = 'km';
   bool _saving = false;
   String? _error;
 
@@ -45,7 +45,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final preference = user?.preferredLanguage;
     _preferredLanguage = preference == 'km' || preference == 'en'
         ? preference!
-        : 'en';
+        : 'km';
   }
 
   String _trimNumber(double value) {

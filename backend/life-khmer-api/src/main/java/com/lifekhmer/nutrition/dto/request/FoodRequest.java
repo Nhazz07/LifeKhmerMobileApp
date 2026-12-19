@@ -9,6 +9,9 @@ public record FoodRequest(
         @Size(max = 150)
         String name,
 
+        @Size(max = 150)
+        String nameKm,
+
         @NotNull
         @DecimalMin("0")
         BigDecimal caloriesPer100g,

@@ -1,12 +1,12 @@
 # Known issues and limitations
 
-Last reviewed: 2026-12-18. These are current, intentionally scoped gaps rather than stale pre-implementation placeholders.
+Last reviewed: 2026-12-19. These are current, intentionally scoped gaps rather than stale pre-implementation placeholders.
 
 ## Backend/product gaps
 
 - **No Firebase Authentication/FCM**: the system uses local email/password JWT accounts only. Firebase Auth, social login, push notifications, device-token registration, and notification history do not exist. Do not add Firebase bearer tokens to this API.
 - **No family sharing**: no family/group/invitation/permission APIs or UI.
-- **Nutrition limitations**: summary is daily only (no weekly/monthly aggregate endpoint); no category filter/category field in the food response; food creation is an authenticated backend endpoint with no mobile UI. Meal create/read/delete work; meal update exists on the server but has no mobile edit screen.
+- **Nutrition limitations**: summary is daily only (no weekly/monthly aggregate endpoint); no category filter/category field in the food response; food creation is an authenticated backend endpoint with no mobile UI. Food responses include `nameKm` for seeded dishes and search matches English or Khmer names. Meal create/read/delete work; meal update exists on the server but has no mobile edit screen.
 - **Password reset delivery is log-only**: `PasswordResetMailSender` logs reset notifications. Setting `PASSWORD_RESET_LOG_TOKEN=true` logs the reset token for local development; that must remain `false` in production. Configure a real mail provider before exposing password recovery to users.
 - **AI scanner needs external configuration**: `POST /food-analysis/analyze` returns `503` when `AI_API_KEY` is unset. Cloudinary is optional; if unconfigured or upload fails, analysis proceeds without an image URL. AI nutrition values are estimates and the response includes a disclaimer; they are not medical advice.
 - **No real notification scheduling**: medication schedules have free-text frequency and adherence logs, and appointments store a `reminderMinutesBefore` value, but no push/local notification scheduling is implemented. Nothing fires at reminder time.
@@ -24,7 +24,8 @@ Last reviewed: 2026-12-18. These are current, intentionally scoped gaps rather t
   - food creation (`POST /nutrition/foods`);
   - food-analysis history/detail (`GET /food-analysis`, `GET /food-analysis/{id}`);
   - dashboard overview endpoint (`GET /dashboard/overview`).
-- **Limited offline mode**: only the first unfiltered public food page (`page=0,size=100`) is cached in Drift for offline search by name, and the last per-user dashboard summary is cached. There are no offline writes, sync queue, conflict resolution, retry-after-reconnect flow, or cache-age indicator. Authenticated health/medications/appointments/symptoms/meal lists require network access.
+- **Limited food images**: bundled thumbnails cover only the eight seeded Cambodian dishes (mapped by dish name/aliases); custom or newly created foods show a generic restaurant icon. There is no food `imageUrl` API field or image upload flow.
+- **Limited offline mode**: only the first unfiltered public food page (`page=0,size=100`) is cached in Drift for offline search by English or Khmer name, and the last per-user dashboard summary is cached. There are no offline writes, sync queue, conflict resolution, retry-after-reconnect flow, or cache-age indicator. Authenticated health/medications/appointments/symptoms/meal lists require network access.
 - **Cached fallback is silent**: when network reads fail, cached foods/dashboard/profile data may be shown without visible freshness metadata.
 - **Guest restrictions**: guests can browse public foods, health tips, guest info, and food details, but protected areas redirect to the auth-required sheet. Guest preferences (language/theme) persist locally; guest accounts are not server identities.
 - **Localization formatting gap**: UI copy, validation, and errors use English/Khmer ARB resources, but date/time helper formatting uses `intl`'s default locale patterns; month names in formatted dates/times are not Khmer-localized.

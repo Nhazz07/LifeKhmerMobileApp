@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/food_localization.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/food_image.dart';
 import '../data/nutrition_repository.dart';
 import '../domain/nutrition_models.dart';
 
@@ -173,23 +175,21 @@ class _FoodCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final displayName = localizedFoodName(
+      context,
+      name: food.name,
+      nameKm: food.nameKm,
+    );
     return AppCard(
       onTap: () => context.push('/nutrition/foods/${food.id}'),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              Icons.restaurant_menu_rounded,
-              color: theme.colorScheme.primary,
-            ),
+          FoodImage(
+            foodName: food.name,
+            width: 76,
+            height: 76,
+            borderRadius: 16,
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -200,7 +200,7 @@ class _FoodCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        food.name,
+                        displayName,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),

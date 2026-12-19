@@ -1,11 +1,11 @@
 # Flutter implementation audit
 
-Date: 2026-12-18
+Date: 2026-12-19
 Scope: `mobile/life_khmer` against the current Spring Boot backend in `backend/life-khmer-api`.
 
 ## Overall status
 
-The Flutter client is now a feature-first app covering onboarding/guest exploration, local JWT authentication with refresh rotation, protected navigation, dashboard, health measurements, nutrition diary and public food catalog, AI food scanner, medication schedules/adherence, appointments, symptoms, profile editing, settings, English/Khmer localization, and limited Drift offline caching.
+The Flutter client is now a feature-first app covering onboarding/guest exploration, local JWT authentication with refresh rotation, protected navigation, dashboard, health measurements, nutrition diary and public food catalog, AI food scanner, medication schedules/adherence, appointments, symptoms, profile editing, settings, English/Khmer localization (Khmer default), and limited Drift offline caching. Seeded Cambodian dishes show Khmer names and bundled images in the catalog, food detail, add-meal, diary, and dashboard meal lists.
 
 The backend modules and contracts required by these screens are implemented and tested. Remaining gaps are documented in [flutter-known-issues.md](flutter-known-issues.md) and are mostly secondary CRUD/edit screens, external integrations (Firebase/FCM, real password-reset email), and production hardening.
 
@@ -19,9 +19,9 @@ The backend modules and contracts required by these screens are implemented and 
 - `ApiClient` uses injected Dio, token attachment, single-flight 401 refresh on the same client with `skipAuth`, one retry, persisted rotated tokens, safe `ApiFailure` mapping, and session-expiry callback.
 - Back navigation uses `AppBackButton` fallback (`canPop ? pop : go`) on stack/detail/edit/add screens.
 - Responsive onboarding avoids small-screen overflow (scrollable + adaptive sizing).
-- Full English/Khmer ARB catalogs with parity test; all user-facing labels/validation/errors localized. Date/time month-name formatting remains on `intl` default locale (see known issues).
-- Drift caches first unfiltered public food page and per-user dashboard summary; private dashboard cache clears on logout/session expiry; public food cache supports offline search/detail fallback.
-- Removed obsolete template `test/widget_test.dart`; added deterministic fakes and 26 tests across core utilities, API client, repositories, settings, and app/routing flow.
+- Full English/Khmer ARB catalogs with parity test; all user-facing labels/validation/errors localized. The default locale is Khmer. `lib/core/l10n/food_localization.dart` resolves Khmer dish names (API `nameKm` plus fallbacks for the eight seeded dishes) and maps them to bundled thumbnails in `lib/core/widgets/food_image.dart`; `assets/images/foods/` holds 8 credited 480×320 JPEGs. Date/time month-name formatting remains on `intl` default locale (see known issues).
+- Drift caches first unfiltered public food page and per-user dashboard summary; private dashboard cache clears on logout/session expiry; public food cache supports offline search/detail fallback, including Khmer `nameKm` search.
+- Removed obsolete template `test/widget_test.dart`; added deterministic fakes and 28 tests across core utilities, API client, repositories, settings, and app/routing flow (including default-Khmer catalog text and image asset rendering).
 
 ## Verified commands and outcomes
 
@@ -29,13 +29,13 @@ From `mobile/life_khmer`:
 
 - `dart format lib test` completed.
 - `flutter analyze` → `No issues found!`.
-- `flutter test` → `All tests passed!` (26 tests).
+- `flutter test` → `All tests passed!` (28 tests).
 - `flutter build apk --debug` → succeeded (`build/app/outputs/flutter-apk/app-debug.apk`).
 - `flutter build linux --debug` → succeeded (`build/linux/x64/debug/bundle/life_khmer`).
 
 From `backend/life-khmer-api` with Java 21:
 
-- `./mvnw test` → 56 tests, 0 failures/errors/skips; Testcontainers PostgreSQL 17 applied Flyway `V1`–`V8`.
+- `./mvnw test` → 56 tests, 0 failures/errors/skips; Testcontainers PostgreSQL 17 applied Flyway `V1`–`V9`.
 
 ## Backend contract status used by Flutter
 

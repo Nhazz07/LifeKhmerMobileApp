@@ -9,6 +9,7 @@ import 'package:life_khmer/core/local/app_database.dart';
 import 'package:life_khmer/core/network/api_client.dart';
 import 'package:life_khmer/core/storage/providers.dart';
 import 'package:life_khmer/core/storage/token_storage.dart';
+import 'package:life_khmer/core/widgets/food_image.dart';
 import 'package:life_khmer/features/authentication/presentation/auth_required_screen.dart';
 import 'package:life_khmer/features/authentication/presentation/login_screen.dart';
 import 'package:life_khmer/features/authentication/presentation/onboarding_screen.dart';
@@ -20,7 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_support.dart';
 
-final _en = lookupAppLocalizations(const Locale('en'));
+final _km = lookupAppLocalizations(const Locale('km'));
 
 ResponseBody baseHandler(RequestOptions options) {
   final path = options.uri.path;
@@ -46,6 +47,28 @@ ResponseBody baseHandler(RequestOptions options) {
   }
   if (path.endsWith('/medications')) {
     return apiOk(emptyPage());
+  }
+  if (path.endsWith('/nutrition/foods')) {
+    return apiOk({
+      'content': [
+        {
+          'id': 'b1111111-1111-1111-1111-111111111102',
+          'name': 'Fish Amok (Amok Trey)',
+          'nameKm': 'អាម៉ុកត្រី',
+          'caloriesPer100g': 145,
+          'proteinPer100g': 12,
+          'carbohydratesPer100g': 4.5,
+          'fatPer100g': 9,
+          'sugarPer100g': 1.5,
+          'fiberPer100g': 1.2,
+        },
+      ],
+      'number': 0,
+      'size': 100,
+      'totalElements': 1,
+      'totalPages': 1,
+      'last': true,
+    });
   }
   return apiError('unexpected ${options.method} ${options.uri}', status: 404);
 }
@@ -104,7 +127,7 @@ void main() {
     final harness = await pumpApp(tester, baseHandler);
 
     expect(find.byType(OnboardingScreen), findsOneWidget);
-    await tester.tap(find.text(_en.onboardingSkip));
+    await tester.tap(find.text(_km.onboardingSkip));
     await tester.pumpAndSettle();
 
     expect(find.byType(GuestDashboard), findsOneWidget);
@@ -127,7 +150,7 @@ void main() {
       );
       final healthLabel = find.descendant(
         of: find.byType(NavigationBar),
-        matching: find.text(_en.navHealth),
+        matching: find.text(_km.navHealth),
       );
       await tester.tap(healthLabel);
       await tester.pumpAndSettle();
@@ -141,13 +164,42 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(AuthRequiredScreen), findsOneWidget);
-      expect(find.text(_en.authSignUp), findsOneWidget);
+      expect(find.text(_km.authSignUp), findsOneWidget);
 
-      await tester.tap(find.text(_en.guestContinueExploring));
+      await tester.tap(find.text(_km.guestContinueExploring));
       await tester.pumpAndSettle();
       expect(find.byType(GuestDashboard), findsOneWidget);
       expect(container.read(authGateServiceProvider).pendingLocation, isNull);
       expect(harness.preferences.getBool('guest_mode'), isTrue);
+    },
+  );
+
+  testWidgets(
+    'guest food catalog shows Khmer names and bundled images by default',
+    (tester) async {
+      await pumpApp(
+        tester,
+        baseHandler,
+        preferences: const {'onboarding_seen': true, 'guest_mode': true},
+      );
+
+      final nutritionLabel = find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text(_km.navNutrition),
+      );
+      await tester.tap(nutritionLabel);
+      await tester.pumpAndSettle();
+
+      expect(find.text('អាម៉ុកត្រី'), findsOneWidget);
+      final foodImage = find.byType(FoodImage);
+      expect(foodImage, findsOneWidget);
+      final image = tester.widget<Image>(
+        find.descendant(of: foodImage, matching: find.byType(Image)),
+      );
+      expect(
+        (image.image as AssetImage).assetName,
+        'assets/images/foods/fish_amok.jpg',
+      );
     },
   );
 
@@ -171,7 +223,7 @@ void main() {
       '/medications',
     );
 
-    final signInOnGate = find.widgetWithText(FilledButton, _en.authSignIn);
+    final signInOnGate = find.widgetWithText(FilledButton, _km.authSignIn);
     await tester.ensureVisible(signInOnGate);
     await tester.tap(signInOnGate);
     await tester.pumpAndSettle();
@@ -181,7 +233,7 @@ void main() {
     expect(fields, findsNWidgets(2));
     await tester.enterText(fields.at(0), 'sokha@example.com');
     await tester.enterText(fields.at(1), 'password123');
-    final submit = find.widgetWithText(FilledButton, _en.authSignIn);
+    final submit = find.widgetWithText(FilledButton, _km.authSignIn);
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.pumpAndSettle();
@@ -215,13 +267,13 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'sokha@example.com');
     await tester.enterText(fields.at(1), 'wrong-password');
-    final submit = find.widgetWithText(FilledButton, _en.authSignIn);
+    final submit = find.widgetWithText(FilledButton, _km.authSignIn);
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.pumpAndSettle();
 
     expect(find.byType(LoginScreen), findsOneWidget);
-    expect(find.text(_en.errorUnauthorized), findsOneWidget);
+    expect(find.text(_km.errorUnauthorized), findsOneWidget);
     expect(find.text('Bad credentials'), findsNothing);
     expect(await harness.storage.readAccessToken(), isNull);
   });

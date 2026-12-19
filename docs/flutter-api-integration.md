@@ -39,8 +39,8 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8090/api/v1/
 | Health | `POST health/measurements` | Protected | Add measurement form (type, value, optional secondary value for blood pressure, unit, recordedAt, notes). |
 | Health | `GET health/measurements` | Protected | Paginated history; mobile requests pages of 100 (up to 20 pages) with optional `type` filter. |
 | Health | `DELETE health/measurements/{id}` | Protected | Delete measurement action. |
-| Nutrition catalogue | `GET nutrition/foods` | Public | Paginated search/browse (`query`, `page`, `size=100`); first unfiltered page cached in Drift for offline browsing/search. |
-| Nutrition catalogue | `GET nutrition/foods/{id}` | Public | Food detail; falls back to cached catalog item when available. |
+| Nutrition catalogue | `GET nutrition/foods` | Public | Paginated search/browse (`query`, `page`, `size=100`); matches English normalized names or Khmer `nameKm`; food responses include `nameKm`; first unfiltered page cached in Drift for offline browsing/search (both name fields). |
+| Nutrition catalogue | `GET nutrition/foods/{id}` | Public | Food detail including `nameKm`; falls back to cached catalog item when available. |
 | Nutrition diary | `POST nutrition/meals` | Protected | Add meal (`foodId`, `mealType`, `portionGrams`, `consumedAt`, optional `notes`). |
 | Nutrition diary | `GET nutrition/meals` | Protected | Day diary query (`from`/`to` date, pagination). |
 | Nutrition diary | `DELETE nutrition/meals/{id}` | Protected | Delete meal action. |
@@ -81,7 +81,7 @@ All request/response field details and validation rules are documented in [the i
 
 ## Offline behavior
 
-- Public food catalog: first unfiltered page (`size=100`) cached in Drift; offline search filters cached names and cached detail can satisfy by ID. Unauthorized/forbidden errors do not fall back to cache.
+- Public food catalog: first unfiltered page (`size=100`) cached in Drift; offline search filters cached English and Khmer names and cached detail can satisfy by ID. Unauthorized/forbidden errors do not fall back to cache.
 - Dashboard: latest `/dashboard/summary` cached per user in Drift; network errors (except unauthorized/forbidden) fall back to the cached summary.
 - Profile: read failures fall back to the auth controller's cached user.
 - No offline writes, sync queue, or stale-data banner exists; authenticated lists other than dashboard require network.

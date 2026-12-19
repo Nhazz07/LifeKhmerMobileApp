@@ -2,6 +2,7 @@ class Food {
   const Food({
     required this.id,
     required this.name,
+    this.nameKm,
     required this.caloriesPer100g,
     required this.proteinPer100g,
     required this.carbohydratesPer100g,
@@ -13,6 +14,7 @@ class Food {
   factory Food.fromJson(Map<String, dynamic> json) => Food(
     id: json['id'].toString(),
     name: json['name'] as String? ?? '',
+    nameKm: json['nameKm'] as String?,
     caloriesPer100g: _toDouble(json['caloriesPer100g']),
     proteinPer100g: _toDouble(json['proteinPer100g']),
     carbohydratesPer100g: _toDouble(json['carbohydratesPer100g']),
@@ -23,6 +25,7 @@ class Food {
 
   final String id;
   final String name;
+  final String? nameKm;
   final double caloriesPer100g;
   final double proteinPer100g;
   final double carbohydratesPer100g;
@@ -33,6 +36,7 @@ class Food {
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
+    if (nameKm != null) 'nameKm': nameKm,
     'caloriesPer100g': caloriesPer100g,
     'proteinPer100g': proteinPer100g,
     'carbohydratesPer100g': carbohydratesPer100g,

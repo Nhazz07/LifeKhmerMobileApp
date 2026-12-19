@@ -80,7 +80,7 @@ class DashboardSummary {
       userId: json['userId'].toString(),
       fullName: json['fullName'] as String? ?? '',
       greeting: json['greeting'] as String? ?? '',
-      preferredLanguage: json['preferredLanguage'] as String? ?? 'en',
+      preferredLanguage: json['preferredLanguage'] as String? ?? 'km',
       heightCm: _toDoubleOrNull(json['heightCm']),
       weightKg: _toDoubleOrNull(json['weightKg']),
       dailyNutrition: nutrition,

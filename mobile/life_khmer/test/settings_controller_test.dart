@@ -12,7 +12,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'defaults to English/system and persists language and theme choices',
+    'defaults to Khmer/system and persists language and theme choices',
     () async {
       SharedPreferences.setMockInitialValues({});
       final preferences = await SharedPreferences.getInstance();
@@ -32,15 +32,15 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      expect(container.read(settingsProvider).locale, const Locale('en'));
+      expect(container.read(settingsProvider).locale, const Locale('km'));
       expect(container.read(settingsProvider).themeMode, ThemeMode.system);
 
-      await container.read(settingsProvider.notifier).setLanguage('km');
-      expect(container.read(settingsProvider).locale, const Locale('km'));
-      expect(preferences.getString(SettingsController.languageKey), 'km');
+      await container.read(settingsProvider.notifier).setLanguage('en');
+      expect(container.read(settingsProvider).locale, const Locale('en'));
+      expect(preferences.getString(SettingsController.languageKey), 'en');
 
       await container.read(settingsProvider.notifier).setLanguage('fr');
-      expect(container.read(settingsProvider).locale, const Locale('km'));
+      expect(container.read(settingsProvider).locale, const Locale('en'));
 
       await container
           .read(settingsProvider.notifier)
@@ -56,7 +56,7 @@ void main() {
         ],
       );
       addTearDown(reloaded.dispose);
-      expect(reloaded.read(settingsProvider).locale, const Locale('km'));
+      expect(reloaded.read(settingsProvider).locale, const Locale('en'));
       expect(reloaded.read(settingsProvider).themeMode, ThemeMode.dark);
     },
   );

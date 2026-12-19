@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/domain_labels.dart';
+import '../../../core/l10n/food_localization.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/food_image.dart';
 import '../../authentication/domain/auth_state.dart';
 import '../../authentication/presentation/auth_controller.dart';
 import '../../authentication/presentation/splash_screen.dart';
@@ -469,12 +471,22 @@ class AuthenticatedDashboard extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           child: Row(
                             children: [
+                              FoodImage(
+                                foodName: meal.foodName,
+                                width: 42,
+                                height: 42,
+                                borderRadius: 12,
+                              ),
+                              const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      meal.foodName,
+                                      localizedFoodName(
+                                        context,
+                                        name: meal.foodName,
+                                      ),
                                       style: Theme.of(context)
                                           .textTheme
                                           .bodyLarge

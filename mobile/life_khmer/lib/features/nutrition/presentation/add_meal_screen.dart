@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/domain_labels.dart';
+import '../../../core/l10n/food_localization.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/food_image.dart';
 import '../../dashboard/data/dashboard_repository.dart';
 import '../data/nutrition_repository.dart';
 import '../domain/nutrition_models.dart';
@@ -129,6 +131,11 @@ class _AddMealScreenState extends ConsumerState<AddMealScreen> {
             onRetry: () => ref.invalidate(foodDetailProvider(widget.foodId)),
           ),
           data: (food) {
+            final displayName = localizedFoodName(
+              context,
+              name: food.name,
+              nameKm: food.nameKm,
+            );
             final portion =
                 double.tryParse(
                   _portionController.text.trim().replaceAll(',', '.'),
@@ -145,9 +152,16 @@ class _AddMealScreenState extends ConsumerState<AddMealScreen> {
                     AppCard(
                       child: Row(
                         children: [
+                          FoodImage(
+                            foodName: food.name,
+                            width: 52,
+                            height: 52,
+                            borderRadius: 14,
+                          ),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              food.name,
+                              displayName,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
                               ),

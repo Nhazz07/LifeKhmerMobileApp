@@ -56,7 +56,12 @@ class NutritionRepository {
         final filtered = normalized.isEmpty
             ? cached
             : cached
-                  .where((food) => food.name.toLowerCase().contains(normalized))
+                  .where(
+                    (food) =>
+                        food.name.toLowerCase().contains(normalized) ||
+                        (food.nameKm?.toLowerCase().contains(normalized) ??
+                            false),
+                  )
                   .toList();
         return FoodsResult(foods: filtered, fromCache: true);
       }

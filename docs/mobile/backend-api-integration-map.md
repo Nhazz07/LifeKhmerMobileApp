@@ -36,9 +36,9 @@ Audited from Spring Boot controllers/DTOs and Flutter repositories on 2026-12-18
 | Health | `GET health/measurements/{id}` | Protected | Single measurement. | Not currently called by mobile |
 | Health | `PUT health/measurements/{id}` | Protected | Same body as create → updated measurement. | No edit UI |
 | Health | `DELETE health/measurements/{id}` | Protected | `204`. | Delete measurement |
-| Nutrition foods | `POST nutrition/foods` | Protected | Body `{name, caloriesPer100g, proteinPer100g, carbohydratesPer100g, fatPer100g, sugarPer100g, fiberPer100g}` → food (`201`); globally catalogued. | Not currently called by mobile |
-| Nutrition foods | `GET nutrition/foods` | Public | Query `query?`, `page=0`, `size=20` (max 100) → page of foods (`id`, name, nutrient fields). | Catalog/search; first unfiltered page cached |
-| Nutrition foods | `GET nutrition/foods/{id}` | Public | Single food. | Food detail; cached fallback |
+| Nutrition foods | `POST nutrition/foods` | Protected | Body `{name, nameKm?, caloriesPer100g, proteinPer100g, carbohydratesPer100g, fatPer100g, sugarPer100g, fiberPer100g}` → food (`201`); globally catalogued. | Not currently called by mobile |
+| Nutrition foods | `GET nutrition/foods` | Public | Query `query?`, `page=0`, `size=20` (max 100) → page of foods (`id`, `name`, `nameKm`, nutrient fields). `query` matches English normalized names or Khmer `nameKm`. | Catalog/search; first unfiltered page cached |
+| Nutrition foods | `GET nutrition/foods/{id}` | Public | Single food including `nameKm`. | Food detail; cached fallback |
 | Nutrition meals | `POST nutrition/meals` | Protected | Body `{foodId, mealType, portionGrams, consumedAt, notes?}` → meal with server-calculated nutrient totals. | Add meal |
 | Nutrition meals | `GET nutrition/meals` | Protected | Query `from?`, `to?` (dates), `page=0`, `size=20` → page of meals. | Day diary (`from=to=day`, size 100) |
 | Nutrition meals | `PUT nutrition/meals/{id}` | Protected | Same body as create → updated meal. | No edit UI |
@@ -91,7 +91,7 @@ Audited from Spring Boot controllers/DTOs and Flutter repositories on 2026-12-18
 
 ### Nutrition
 
-Food fields are per 100 g: `name` and all six nutrient values (`caloriesPer100g`, `proteinPer100g`, `carbohydratesPer100g`, `fatPer100g`, `sugarPer100g`, `fiberPer100g`) are required and non-negative. Food creation is global catalog data.
+Food fields are per 100 g: `name` and all six nutrient values (`caloriesPer100g`, `proteinPer100g`, `carbohydratesPer100g`, `fatPer100g`, `sugarPer100g`, `fiberPer100g`) are required and non-negative. Optional `nameKm` (max 150) holds the Khmer display name; `V9` backfills it for the eight seeded Cambodian dishes. Food creation is global catalog data.
 
 Meal create/update body:
 
@@ -131,4 +131,4 @@ Analyze accepts multipart `image` only; allowed content types JPEG/PNG/WebP. Max
 
 ## Verification
 
-Backend tests: `./mvnw test` → 56 tests, 15 classes, 0 failures/errors; integration test runs Flyway `V1`–`V8` against Testcontainers PostgreSQL 17. Flutter tests cover envelope/error mapping, API refresh/retry, repository/cache paths, auth/routing flows, settings persistence, multipart analysis/confirm, and ARB key parity.
+Backend tests: `./mvnw test` → 56 tests, 15 classes, 0 failures/errors; integration test runs Flyway `V1`–`V9` against Testcontainers PostgreSQL 17. Flutter tests cover envelope/error mapping, API refresh/retry, repository/cache paths, auth/routing flows, settings persistence (Khmer default), food localization/image assets, multipart analysis/confirm, and ARB key parity.

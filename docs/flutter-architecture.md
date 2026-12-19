@@ -11,9 +11,10 @@ The Flutter app in `mobile/life_khmer` uses a feature-first layout with Riverpod
   - `network/`: `ApiClient`, `ApiFailure`, and `PageResult`.
   - `storage/`: `TokenStorage` (flutter_secure_storage), Riverpod providers for API/Dio/DB.
   - `local/app_database.dart`: Drift SQLite database (`cached_foods`, `cached_dashboards`) and generated `app_database.g.dart`.
-  - `l10n/`: locale helpers and localized domain enum labels.
+  - `l10n/`: locale helpers, localized domain enum labels, and `food_localization.dart` (Khmer dish names plus bundled image lookup for seeded foods).
   - `utils/formatters.dart`: date/time/API formatting.
   - `widgets/app_widgets.dart`: shared cards, empty/error/loading states, and `AppBackButton` fallback navigation.
+  - `widgets/food_image.dart`: `FoodImage` widget rendering bundled dish assets with a restaurant-icon fallback for unknown foods.
 - `lib/features/<feature>/`: each feature owns `data/` repositories, `domain/` models, and `presentation/` screens/controllers.
 - `lib/localization/arb/`: `app_en.arb` and `app_km.arb`; generated code lives in `lib/localization/generated/` (`l10n.yaml`).
 
@@ -78,8 +79,8 @@ Multipart uploads use `ApiClient.postMultipart` for `food-analysis/analyze` with
 
 ## Localization, theme, and settings
 
-- ARB catalogs exist for `en` and `km` and are generated with `flutter gen-l10n`. `docs/flutter-testing.md` notes key-parity tests.
-- All user-facing UI labels, validation, errors, and domain enum labels go through generated localizations/ARB keys. A few numeric label expressions are composed from localized parts.
+- ARB catalogs exist for `en` and `km` and are generated with `flutter gen-l10n`. `docs/flutter-testing.md` notes key-parity tests. The default locale is Khmer (`SettingsController` falls back to `km` when no preference is stored).
+- All user-facing UI labels, validation, errors, and domain enum labels go through generated localizations/ARB keys. A few numeric label expressions are composed from localized parts. Seeded Cambodian foods display Khmer names (`nameKm` from the API or local fallback aliases) and bundled images from `assets/images/foods/` (credits in `assets/images/foods/CREDITS.md`); unknown/custom foods fall back to the English name and a restaurant icon.
 - `SettingsController` reads/writes language and theme (`system`, `light`, `dark`) in SharedPreferences; language changes sync `preferredLanguage` to the profile when authenticated, with local preference remaining effective if sync fails.
 - Theme uses Material 3 with emerald/mint palette and adaptive light/dark surfaces.
 

@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:life_khmer/core/l10n/domain_labels.dart';
+import 'package:life_khmer/core/l10n/food_localization.dart';
 import 'package:life_khmer/core/l10n/l10n.dart';
 import 'package:life_khmer/core/network/api_failure.dart';
 import 'package:life_khmer/core/network/page_result.dart';
@@ -218,6 +219,7 @@ void main() {
       final food = Food.fromJson({
         'id': 'f1',
         'name': 'Brown rice',
+        'nameKm': 'បាយអង្ករត្នោត',
         'caloriesPer100g': '130.5',
         'proteinPer100g': 2.7,
         'carbohydratesPer100g': 28.2,
@@ -226,8 +228,10 @@ void main() {
         'fiberPer100g': 0.4,
       });
       expect(food.caloriesPer100g, 130.5);
+      expect(food.nameKm, 'បាយអង្ករត្នោត');
       final roundTrip = Food.fromJson(food.toJson());
       expect(roundTrip.name, food.name);
+      expect(roundTrip.nameKm, food.nameKm);
       expect(roundTrip.caloriesPer100g, food.caloriesPer100g);
 
       final meal = Meal.fromJson({
@@ -382,6 +386,33 @@ void main() {
         km.healthTypeWeight,
       );
       expect(km.authSignOutAll, isNot(en.authSignOutAll));
+    });
+
+    test('maps known Cambodian dishes to Khmer names and image assets', () {
+      expect(knownFoodKhmerName('Fish Amok (Amok Trey)'), 'អាម៉ុកត្រី');
+      expect(
+        knownFoodKhmerName('Somlor Korko (Khmer Vegetable Stew)'),
+        'សម្លកកូរ',
+      );
+      expect(knownFoodKhmerName('Kuy Teav Phnom Penh'), 'គុយទាវភ្នំពេញ');
+      expect(
+        knownFoodKhmerName('Bai Sach Chrouk (Pork with Broken Rice)'),
+        'បាយសាច់ជ្រូក',
+      );
+      expect(knownFoodKhmerName('Beef Lok Lak'), 'ឡុកឡាក់សាច់គោ');
+      expect(knownFoodKhmerName('Num Banh Chok'), 'នំបញ្ចុក');
+      expect(knownFoodKhmerName('Fresh Khmer Mango (Svaay)'), 'ផ្លែស្វាយខ្មែរ');
+      expect(
+        knownFoodKhmerName('Banana Flower Salad (Gnoam Chrouk)'),
+        'ញាំត្រយូងចេក',
+      );
+      expect(knownFoodKhmerName('Unknown dish'), isNull);
+
+      expect(
+        knownFoodAssetPath('Fish Amok (Amok Trey)'),
+        'assets/images/foods/fish_amok.jpg',
+      );
+      expect(knownFoodAssetPath('Unknown dish'), isNull);
     });
 
     test('English and Khmer ARB files have identical non-empty keys', () {

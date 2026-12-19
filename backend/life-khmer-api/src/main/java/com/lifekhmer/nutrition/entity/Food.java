@@ -21,6 +21,9 @@ public class Food {
     @Column(nullable = false, length = 150)
     private String name;
 
+    @Column(name = "name_km", length = 150)
+    private String nameKm;
+
     @Column(name = "normalized_name", nullable = false, unique = true, length = 150)
     private String normalizedName;
 

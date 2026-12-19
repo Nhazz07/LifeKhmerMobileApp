@@ -89,6 +89,12 @@ class ApiIntegrationTest {
         JsonNode foods = objectMapper.readTree(foodsResult.getResponse().getContentAsString())
                 .path("data").path("content");
         assertThat(foods.size()).isGreaterThan(0);
+        assertThat(foods.get(0).path("nameKm").asText()).isNotBlank();
+
+        mockMvc.perform(get("/api/v1/nutrition/foods")
+                        .param("query", "សម្លកកូរ"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[0].nameKm").value("សម្លកកូរ"));
     }
 
     @Test

@@ -51,6 +51,8 @@ public class NutritionServiceImpl implements NutritionService {
 
         Food f = new Food();
         f.setName(r.name().trim());
+        String nameKm = r.nameKm() == null ? null : r.nameKm().trim();
+        f.setNameKm(nameKm == null || nameKm.isEmpty() ? null : nameKm);
         f.setNormalizedName(normalized);
         f.setCaloriesPer100g(r.caloriesPer100g());
         f.setProteinPer100g(r.proteinPer100g());
@@ -66,9 +68,11 @@ public class NutritionServiceImpl implements NutritionService {
     @Transactional(readOnly = true)
     public Page<FoodResponse> foods(String q, int p, int s) {
         Pageable page = PageRequest.of(p, Math.min(s, 100), Sort.by("name"));
+        String rawQuery = q == null ? "" : q.trim();
 
         return foods
-                .findByNormalizedNameContaining(normalize(q == null ? "" : q), page)
+                .findByNormalizedNameContainingOrNameKmContainingIgnoreCase(
+                        normalize(rawQuery), rawQuery, page)
                 .map(this::food);
     }
 
@@ -184,6 +188,7 @@ public class NutritionServiceImpl implements NutritionService {
         return new FoodResponse(
                 f.getId(),
                 f.getName(),
+                f.getNameKm(),
                 f.getCaloriesPer100g(),
                 f.getProteinPer100g(),
                 f.getCarbohydratesPer100g(),

@@ -180,6 +180,7 @@ void main() {
         {
           'id': 'f2',
           'name': 'Brown Rice',
+          'nameKm': 'បាយអង្ករត្នោត',
           'caloriesPer100g': 123,
           'proteinPer100g': 2.7,
           'carbohydratesPer100g': 25.6,
@@ -223,8 +224,13 @@ void main() {
       expect(filtered.fromCache, isTrue);
       expect(filtered.foods.single.name, 'Oats');
 
+      final khmerFiltered = await repo.searchFoods('បាយអង្ករ');
+      expect(khmerFiltered.fromCache, isTrue);
+      expect(khmerFiltered.foods.single.name, 'Brown Rice');
+
       final detail = await repo.getFood('f2');
       expect(detail.name, 'Brown Rice');
+      expect(detail.nameKm, 'បាយអង្ករត្នោត');
       expect(detail.caloriesPer100g, 123);
 
       await env.database.clearPrivateCaches();

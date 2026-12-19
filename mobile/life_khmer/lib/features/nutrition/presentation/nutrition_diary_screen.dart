@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/domain_labels.dart';
+import '../../../core/l10n/food_localization.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_widgets.dart';
+import '../../../core/widgets/food_image.dart';
 import '../../authentication/presentation/auth_controller.dart';
 import '../../dashboard/data/dashboard_repository.dart';
 import '../data/nutrition_repository.dart';
@@ -365,6 +367,7 @@ class _MealCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final displayName = localizedFoodName(context, name: meal.foodName);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -372,17 +375,11 @@ class _MealCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  Icons.restaurant_rounded,
-                  color: theme.colorScheme.primary,
-                  size: 22,
-                ),
+              FoodImage(
+                foodName: meal.foodName,
+                width: 44,
+                height: 44,
+                borderRadius: 14,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -390,7 +387,7 @@ class _MealCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      meal.foodName,
+                      displayName,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),

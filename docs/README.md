@@ -1,6 +1,6 @@
 # LifeKhmer documentation
 
-Current implementation and operations documentation for the LifeKhmer full-stack app. Verified on 2026-12-18.
+Current implementation and operations documentation for the LifeKhmer full-stack app. Verified on 2026-12-19.
 
 ## Documents
 
@@ -15,8 +15,8 @@ Current implementation and operations documentation for the LifeKhmer full-stack
 
 ## Repository layout
 
-- `backend/life-khmer-api`: Spring Boot 4.1.2 / Java 21 REST API on port `8090`, PostgreSQL + Flyway (`V1`–`V8`).
-- `mobile/life_khmer`: Flutter 3.47.7 / Dart 3.13.5 client using Riverpod, GoRouter, Dio, Drift, and generated ARB localizations.
+- `backend/life-khmer-api`: Spring Boot 4.1.2 / Java 21 REST API on port `8090`, PostgreSQL + Flyway (`V1`–`V9`).
+- `mobile/life_khmer`: Flutter 3.47.7 / Dart 3.13.5 client using Riverpod, GoRouter, Dio, Drift, and generated ARB localizations. Defaults to Khmer, localizes the seeded Cambodian dishes with Khmer names, and bundles dish images under `assets/images/foods/`.
 
 ## Current verification
 
@@ -35,4 +35,4 @@ Run from `backend/life-khmer-api` with Java 21:
 ./mvnw test
 ```
 
-Latest verified results: Flutter analyze clean, 26 Flutter tests passed, debug APK and Linux builds succeeded, and backend 56 tests across 15 test classes passed with Docker/Testcontainers PostgreSQL 17.
+Latest verified results: Flutter analyze clean, 28 Flutter tests passed, debug APK and Linux builds succeeded, and backend 56 tests across 15 test classes passed with Docker/Testcontainers PostgreSQL 17.

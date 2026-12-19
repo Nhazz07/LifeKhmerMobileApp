@@ -8,10 +8,10 @@ Flutter client for the LifeKhmer personal health tracking and smart nutrition ap
 - Non-dismissible guest conversion sheet that preserves the requested protected route and resumes it after login.
 - Authenticated dashboard with daily nutrition, latest vitals, recent meals, active medications, upcoming appointments, health tips, and quick actions.
 - Health measurement tracking (add/list/delete, type-specific fields, charts/trends).
-- Cambodian food catalog search/details, daily nutrition diary, meal logging, and daily nutrient summary.
+- Cambodian food catalog search/details with Khmer dish names and bundled dish images, daily nutrition diary, meal logging, and daily nutrient summary.
 - AI food image scanner with camera/gallery selection, analysis estimates/disclaimer, and confirmation into the diary.
 - Medication schedules/adherence logs, doctor appointments, and symptom diary.
-- Profile editing, language (English/Khmer), theme (system/light/dark), and sign-out settings.
+- Profile editing, language (Khmer default, English option), theme (system/light/dark), and sign-out settings.
 - Limited offline read fallback via Drift: cached public food catalog and per-user dashboard summary.
 - Feature-first Riverpod architecture with GoRouter, Dio, secure token storage, and ARB localization.
 
@@ -33,7 +33,7 @@ flutter build apk --debug
 flutter build linux --debug
 ```
 
-Verified on 2026-12-18: analyze clean, 26 tests passed, Android debug APK and Linux debug bundle built successfully.
+Verified on 2026-12-19: analyze clean, 28 tests passed, Android debug APK and Linux debug bundle built successfully.
 
 ## Regenerate generated files
 

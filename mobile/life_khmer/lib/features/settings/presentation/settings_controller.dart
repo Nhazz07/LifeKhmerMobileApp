@@ -35,7 +35,7 @@ class SettingsController extends Notifier<AppSettings> {
     final savedLanguage = preferences.getString(languageKey);
     final language = savedLanguage == 'km' || savedLanguage == 'en'
         ? savedLanguage!
-        : 'en';
+        : 'km';
     final savedTheme = preferences.getString(themeModeKey);
     final themeMode = ThemeMode.values.firstWhere(
       (mode) => mode.name == savedTheme,

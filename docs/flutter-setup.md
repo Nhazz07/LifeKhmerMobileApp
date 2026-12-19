@@ -23,7 +23,7 @@ cp .env.example .env
 ./mvnw spring-boot:run
 ```
 
-The API listens on `http://localhost:8090`; the mobile API base path is `/api/v1/`. Flyway applies migrations `V1`–`V8` automatically. `JWT_SECRET` is required and has no default; the database defaults in `application.properties` are development conveniences only.
+The API listens on `http://localhost:8090`; the mobile API base path is `/api/v1/`. Flyway applies migrations `V1`–`V9` automatically. `JWT_SECRET` is required and has no default; the database defaults in `application.properties` are development conveniences only.
 
 Useful local URLs:
 
@@ -50,7 +50,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8090/api/v1/
 
 `http://10.0.2.2:8090/api/v1/` is the default and is the Android emulator route to the host machine. For Linux desktop or other local targets use `--dart-define=API_BASE_URL=http://localhost:8090/api/v1/` (keep `/api/v1/` as the Dio base path; endpoint paths are relative). A physical device must use an API URL reachable on the LAN; release builds must use HTTPS. Never point a device at `localhost` unless the server runs on that device.
 
-The app starts with onboarding, then offers guest exploration or authentication. Guests can browse public content and the food catalog; protected actions redirect to `/auth-required`.
+The app starts with onboarding, then offers guest exploration or authentication. The default UI language is Khmer; users can switch to English in Settings. Guests can browse public content and the food catalog; protected actions redirect to `/auth-required`.
 
 ## 3. Regenerate code when contracts change
 
