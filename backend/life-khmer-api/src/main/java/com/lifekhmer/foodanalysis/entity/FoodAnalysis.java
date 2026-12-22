@@ -46,6 +46,9 @@ public class FoodAnalysis {
     @Column(name = "estimated_carbohydrates", nullable = false, precision = 10, scale = 2)
     private BigDecimal estimatedCarbohydrates;
 
+    @Column(name = "estimated_sugar", nullable = false, precision = 10, scale = 2)
+    private BigDecimal estimatedSugar = BigDecimal.ZERO;
+
     @Column(name = "estimated_fat", nullable = false, precision = 10, scale = 2)
     private BigDecimal estimatedFat;
 

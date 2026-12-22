@@ -1,6 +1,6 @@
 # LifeKhmer mobile/backend integration map
 
-Audited from Spring Boot controllers/DTOs and Flutter repositories on 2026-12-18. API listens on port `8090`; all paths below are relative to `/api/v1/` unless shown otherwise.
+Audited from Spring Boot controllers/DTOs and Flutter repositories on 2026-12-22. API listens on port `8090`; all paths below are relative to `/api/v1/` unless shown otherwise.
 
 ## Transport and envelope
 
@@ -44,7 +44,7 @@ Audited from Spring Boot controllers/DTOs and Flutter repositories on 2026-12-18
 | Nutrition meals | `PUT nutrition/meals/{id}` | Protected | Same body as create → updated meal. | No edit UI |
 | Nutrition meals | `DELETE nutrition/meals/{id}` | Protected | `204`. | Delete meal |
 | Nutrition summary | `GET nutrition/summary` | Protected | Query `date?` (`YYYY-MM-DD`) → daily totals (`date`, calories, protein, carbohydrates, fat, sugar, fiber). | Daily summary for selected day; daily only |
-| AI analysis | `POST food-analysis/analyze` | Protected | Multipart field `image` (JPEG/PNG/WebP, size capped by `UPLOAD_MAX_IMAGE_SIZE_BYTES`, default 5 MiB) → analysis with `id`, `imageUrl?`, `detectedFoodName`, `confidence`, `status`, `estimated*`, `suggestedPortionGrams`, `isEstimate`, `disclaimer`, `createdAt`. | Scanner upload |
+| AI analysis | `POST food-analysis/analyze` | Protected | Multipart field `image` (JPEG/PNG/WebP, size capped by `UPLOAD_MAX_IMAGE_SIZE_BYTES`, default 5 MiB) → analysis with `id`, `imageUrl?`, `detectedFoodName`, `confidence`, `status`, `estimatedCalories`, `estimatedProtein`, `estimatedCarbohydrates`, `estimatedSugar`, `estimatedFat`, `suggestedPortionGrams`, `isEstimate`, `disclaimer`, `createdAt`. | Scanner upload |
 | AI analysis | `GET food-analysis/{id}` | Protected | Owned analysis response. | Not currently called by mobile |
 | AI analysis | `GET food-analysis` | Protected | Query `page=0`, `size=20` → page of owned analyses, newest first. | Not currently called by mobile |
 | AI analysis | `POST food-analysis/{id}/confirm` | Protected | Body `{mealType, customFoodName?, portionGrams, consumedAt?, notes?}` → created meal (`201`). Ownership enforced on analysis. | Scanner confirmation into diary |
@@ -91,7 +91,7 @@ Audited from Spring Boot controllers/DTOs and Flutter repositories on 2026-12-18
 
 ### Nutrition
 
-Food fields are per 100 g: `name` and all six nutrient values (`caloriesPer100g`, `proteinPer100g`, `carbohydratesPer100g`, `fatPer100g`, `sugarPer100g`, `fiberPer100g`) are required and non-negative. Optional `nameKm` (max 150) holds the Khmer display name; `V9` backfills it for the eight seeded Cambodian dishes. Food creation is global catalog data.
+Food fields are per 100 g: `name` and all six nutrient values (`caloriesPer100g`, `proteinPer100g`, `carbohydratesPer100g`, `fatPer100g`, `sugarPer100g`, `fiberPer100g`) are required and non-negative. Optional `nameKm` (max 150) holds the Khmer display name; `V9` backfills it for the eight initial seeded Cambodian dishes, and `V11` seeds 16 more for 24 total. Food creation is global catalog data.
 
 Meal create/update body:
 
@@ -113,7 +113,7 @@ Symptom: `symptomName` required max 150, `severity` integer 1–10, `notes?` max
 
 ### AI food analysis
 
-Analyze accepts multipart `image` only; allowed content types JPEG/PNG/WebP. Max bytes configured by `UPLOAD_MAX_IMAGE_SIZE_BYTES` (default 5 MiB; unit used by service). Requires `AI_API_KEY` on backend or returns `503`. Fields include estimates and `disclaimer`; the client must show estimates as guidance, not diagnosis. Cloudinary stores image URL best-effort; if unavailable `imageUrl` may be null. Confirm creates a meal owned by the current user.
+Analyze accepts multipart `image` only; allowed content types JPEG/PNG/WebP. Max bytes configured by `UPLOAD_MAX_IMAGE_SIZE_BYTES` (default 5 MiB; unit used by service). Requires `OPENROUTER_API_KEY` (or `AI_API_KEY` fallback) on backend or returns `503`; defaults use OpenRouter's OpenAI-compatible endpoint and `openai/gpt-4o-mini`. Fields include `estimatedSugar` plus the other estimate values and `disclaimer`; the client must show estimates as guidance, not diagnosis. Confirm scales `estimatedSugar` with the portion and creates a meal owned by the current user. Cloudinary stores image URL best-effort; if unavailable `imageUrl` may be null.
 
 ## Missing/not-yet-integrated capabilities
 
@@ -131,4 +131,4 @@ Analyze accepts multipart `image` only; allowed content types JPEG/PNG/WebP. Max
 
 ## Verification
 
-Backend tests: `./mvnw test` → 56 tests, 15 classes, 0 failures/errors; integration test runs Flyway `V1`–`V9` against Testcontainers PostgreSQL 17. Flutter tests cover envelope/error mapping, API refresh/retry, repository/cache paths, auth/routing flows, settings persistence (Khmer default), food localization/image assets, multipart analysis/confirm, and ARB key parity.
+Backend tests: `./mvnw test` → 56 tests, 15 classes, 0 failures/errors; integration test runs Flyway `V1`–`V11` against Testcontainers PostgreSQL 17. Flutter tests cover envelope/error mapping, API refresh/retry, repository/cache paths, auth/routing flows, settings persistence (Khmer default), 24-dish localization/image assets, sugar parsing, multipart analysis/confirm, and ARB key parity.

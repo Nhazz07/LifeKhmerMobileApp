@@ -1,6 +1,6 @@
 # LifeKhmer project audit
 
-Date: 2026-12-19
+Date: 2026-12-22
 Scope: backend (`backend/life-khmer-api`), mobile (`mobile/life_khmer`), PostgreSQL/Flyway schema, and external integrations.
 
 ## Executive summary
@@ -8,10 +8,10 @@ Scope: backend (`backend/life-khmer-api`), mobile (`mobile/life_khmer`), Postgre
 LifeKhmer is a full-stack personal health and nutrition app for Cambodian users. The previous 2026-11-11 audit identified a monolithic Flutter prototype, broken guest access, and missing backend modules. Those findings have been addressed in the current tree:
 
 - Backend is a Spring Boot 4.1.2 / Java 21 modular monolith with local JWT authentication, ownership checks, and modules for accounts, health measurements, nutrition, dashboard, medications, appointments, symptoms, public content, and AI food analysis.
-- PostgreSQL schema is managed by Flyway migrations `V1`–`V9`, including Cambodian food seeding with Khmer display names and password-reset tokens.
+- PostgreSQL schema is managed by Flyway migrations `V1`–`V11`, including 24 seeded Cambodian foods with Khmer display names, sugar estimates in food analysis, and password-reset tokens.
 - Flutter is a feature-first Riverpod/GoRouter/Dio/Drift app with onboarding, guest mode, non-dismissible auth gate, auth flows, dashboard, health, nutrition, scanner, medications, appointments, symptoms, profile, settings, theme, and English/Khmer localization (Khmer default).
 
-Verification on 2026-12-19: backend `./mvnw test` passed 56 tests in 15 classes (including a Testcontainers PostgreSQL 17 integration test applying all 9 migrations); Flutter `flutter analyze` reported no issues, `flutter test` passed 28 tests, and debug builds succeeded for Android APK and Linux desktop.
+Verification on 2026-12-22: backend `./mvnw test` passed 56 tests in 15 classes (including a Testcontainers PostgreSQL 17 integration test applying all 11 migrations); Flutter `flutter analyze` reported no issues and `flutter test` passed 32 tests. Debug builds for Android APK and Linux desktop were last verified on 2026-12-19.
 
 ## Backend status
 
@@ -37,7 +37,7 @@ Verification on 2026-12-19: backend `./mvnw test` passed 56 tests in 15 classes 
 | `MedicationController` | `POST/GET /medications`, `GET /medications/active`, `GET/PUT/DELETE /medications/{id}`, `POST/GET /medications/logs` | Schedules and adherence log entries. |
 | `AppointmentController` | `POST/GET /appointments`, `GET /appointments/upcoming`, `GET/PUT/DELETE /appointments/{id}`, `PATCH /appointments/{id}/cancel` | Reminder offset stored; no notification delivery. |
 | `SymptomController` | `POST/GET /symptoms`, `GET/PUT/DELETE /symptoms/{id}` | Severity 1–10. |
-| `FoodAnalysisController` | `POST /food-analysis/analyze`, `GET /food-analysis`, `GET /food-analysis/{id}`, `POST /food-analysis/{id}/confirm` | Multipart image analysis via OpenAI-compatible vision API; optional Cloudinary image URL; explicit estimate/disclaimer fields. |
+| `FoodAnalysisController` | `POST /food-analysis/analyze`, `GET /food-analysis`, `GET /food-analysis/{id}`, `POST /food-analysis/{id}/confirm` | Multipart image analysis via OpenRouter OpenAI-compatible vision API (including `estimatedSugar`); optional Cloudinary image URL; explicit estimate/disclaimer fields. |
 
 ### Security posture
 
@@ -47,7 +47,7 @@ Verification on 2026-12-19: backend `./mvnw test` passed 56 tests in 15 classes 
 
 ### Database
 
-Flyway migrations `V1`–`V9` create identity/accounts/refresh tokens, health measurements, nutrition foods/meals, medications/schedules/logs, appointments and symptoms, food analyses and items, seeded Cambodian foods (with Khmer names via `V9`), and password reset tokens. Migration validation and full schema integration were verified by the Testcontainers test.
+Flyway migrations `V1`–`V11` create identity/accounts/refresh tokens, health measurements, nutrition foods/meals, medications/schedules/logs, appointments and symptoms, food analyses and items, seeded Cambodian foods (with Khmer names via `V9` and 16 additional dishes via `V11`, 24 total), food-analysis sugar (`V10`), and password reset tokens. Migration validation and full schema integration were verified by the Testcontainers test.
 
 ## Flutter status
 
@@ -81,7 +81,7 @@ Flyway migrations `V1`–`V9` create identity/accounts/refresh tokens, health me
 | Health measurements | Complete CRUD | Add/list/delete + charts (no edit/detail) | Complete | API/repository tests; no edit UI |
 | Food catalog/search/detail | Public reads complete (`nameKm` added) | Complete + offline cache + Khmer names/images | Complete + seed | Cache/search/detail tests |
 | Nutrition diary + daily summary | Complete CRUD + daily summary | Create/list/delete + summary (no meal edit) | Complete | API/repository tests |
-| AI food scanner | Complete analyze/get/list/confirm | Capture, analyze, confirm; no history UI | Complete | Multipart/confirm tests; requires `AI_API_KEY` |
+| AI food scanner | Complete analyze/get/list/confirm (includes sugar estimate) | Capture, analyze, confirm; no history UI | Complete | Multipart/confirm tests; requires `OPENROUTER_API_KEY` (or `AI_API_KEY`) |
 | Medications + adherence logs | Complete CRUD/active/logs | Create/list/delete/log taken/logs | Complete | Repository/API tests; no reminder notification |
 | Appointments | Complete CRUD/upcoming/cancel | Create/list/cancel | Complete | Repository/API tests |
 | Symptoms | Complete CRUD | Add/list/delete | Complete | Repository/API tests |

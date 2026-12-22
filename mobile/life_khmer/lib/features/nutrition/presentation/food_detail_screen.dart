@@ -106,6 +106,12 @@ class FoodDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
                 _MacroTile(
+                  label: l10n.nutritionSugar,
+                  value: item.sugarPer100g,
+                  color: const Color(0xFF9B6BD6),
+                ),
+                const SizedBox(height: 10),
+                _MacroTile(
                   label: l10n.dashFat,
                   value: item.fatPer100g,
                   color: const Color(0xFFE07A5F),

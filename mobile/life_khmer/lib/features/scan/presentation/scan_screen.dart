@@ -380,6 +380,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                                 '${(result.estimatedCarbohydrates * scale).toStringAsFixed(1)} ${l10n.commonGrams}',
                           ),
                           _EstimateRow(
+                            label: l10n.nutritionSugar,
+                            value:
+                                '${(result.estimatedSugar * scale).toStringAsFixed(1)} ${l10n.commonGrams}',
+                          ),
+                          _EstimateRow(
                             label: l10n.dashFat,
                             value:
                                 '${(result.estimatedFat * scale).toStringAsFixed(1)} ${l10n.commonGrams}',

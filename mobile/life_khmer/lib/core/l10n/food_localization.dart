@@ -66,17 +66,163 @@ const _knownFoods = <_KnownFood>[
     khmerName: 'ញាំត្រយូងចេក',
     assetPath: '$_assetRoot/banana_flower_salad.jpg',
   ),
+  _KnownFood(
+    aliases: [
+      'cha kroeung',
+      'lemongrass beef stir-fry',
+      'lemongrass stir-fry',
+      'ឆាគ្រឿងសាច់គោ',
+      'ឆាគ្រឿង',
+    ],
+    khmerName: 'ឆាគ្រឿងសាច់គោ',
+    assetPath: '$_assetRoot/cha_kroeung.jpg',
+  ),
+  _KnownFood(
+    aliases: [
+      'cha traop dot',
+      'cha traop',
+      'stir-fried eggplant',
+      'stir fried eggplant',
+      'ឆាត្រប់សាច់ជ្រូក',
+      'ឆាត្រប់',
+    ],
+    khmerName: 'ឆាត្រប់សាច់ជ្រូក',
+    assetPath: '$_assetRoot/cha_traop_dot.jpg',
+  ),
+  _KnownFood(
+    aliases: [
+      'mee cha',
+      'fried yellow noodles',
+      'stir-fried yellow noodles',
+      'មីឆា',
+    ],
+    khmerName: 'មីឆា',
+    assetPath: '$_assetRoot/mee_cha.jpg',
+  ),
+  _KnownFood(
+    aliases: [
+      'samlor machu kroeung',
+      'samlor machu',
+      'sour lemongrass soup',
+      'សម្លម្ជូរគ្រឿង',
+    ],
+    khmerName: 'សម្លម្ជូរគ្រឿង',
+    assetPath: '$_assetRoot/samlor_machu_kroeung.jpg',
+  ),
+  _KnownFood(
+    aliases: ['prahok ang', 'grilled prahok', 'fried prahok', 'ប្រហុកអាំង'],
+    khmerName: 'ប្រហុកអាំង',
+    assetPath: '$_assetRoot/prahok_ang.jpg',
+  ),
+  _KnownFood(
+    aliases: [
+      'banh chiao',
+      'banh chao',
+      'khmer savory crepe',
+      'khmer crepe',
+      'បាញ់ឆែវ',
+    ],
+    khmerName: 'បាញ់ឆែវ',
+    assetPath: '$_assetRoot/banh_chiao.jpg',
+  ),
+  _KnownFood(
+    aliases: ['green mango salad', 'green mango', 'niam svaay', 'ញាំស្វាយ'],
+    khmerName: 'ញាំស្វាយ',
+    assetPath: '$_assetRoot/green_mango_salad.jpg',
+  ),
+  _KnownFood(
+    aliases: [
+      'khmer chicken salad',
+      'niam sach moan',
+      'chicken salad',
+      'ញាំសាច់មាន់',
+    ],
+    khmerName: 'ញាំសាច់មាន់',
+    assetPath: '$_assetRoot/khmer_chicken_salad.jpg',
+  ),
+  _KnownFood(
+    aliases: [
+      'cha houy teuk',
+      'cha huoy teuk',
+      'grass jelly dessert',
+      'grass jelly',
+      'ឆាហយទឹក',
+    ],
+    khmerName: 'ឆាហយទឹក',
+    assetPath: '$_assetRoot/cha_houy_teuk.jpg',
+  ),
+  _KnownFood(
+    aliases: ['num plae ai', 'num ple ai', 'sticky rice balls', 'នំផ្លែអាយ'],
+    khmerName: 'នំផ្លែអាយ',
+    assetPath: '$_assetRoot/num_plae_ai.jpg',
+  ),
+  _KnownFood(
+    aliases: [
+      'chek ktis',
+      'banana in coconut milk',
+      'banana dessert',
+      'ចេកខ្ទិះ',
+    ],
+    khmerName: 'ចេកខ្ទិះ',
+    assetPath: '$_assetRoot/chek_ktis.jpg',
+  ),
+  _KnownFood(
+    aliases: [
+      'num chek chien',
+      'noum chek chien',
+      'banana fritters',
+      'banana fritter',
+      'នំចេកចៀន',
+    ],
+    khmerName: 'នំចេកចៀន',
+    assetPath: '$_assetRoot/num_chek_chien.jpg',
+  ),
+  _KnownFood(
+    aliases: ['ak ambok', 'ambok', 'pounded rice', 'អកអំបុក'],
+    khmerName: 'អកអំបុក',
+    assetPath: '$_assetRoot/ak_ambok.jpg',
+  ),
+  _KnownFood(
+    aliases: ['pineapple salad', 'niam mnoas', 'ញាំម្នាស់'],
+    khmerName: 'ញាំម្នាស់',
+    assetPath: '$_assetRoot/pineapple_salad.jpg',
+  ),
+  _KnownFood(
+    aliases: [
+      'num ansom chek',
+      'num ansom',
+      'banana sticky rice cake',
+      'នំអន្សមចេក',
+    ],
+    khmerName: 'នំអន្សមចេក',
+    assetPath: '$_assetRoot/num_ansom_chek.jpg',
+  ),
+  _KnownFood(
+    aliases: [
+      'kuy teav kho',
+      'dried phnom penh noodles',
+      'dry phnom penh noodles',
+      'គុយទាវខ',
+    ],
+    khmerName: 'គុយទាវខ',
+    assetPath: '$_assetRoot/kuy_teav_kho.jpg',
+  ),
 ];
 
 _KnownFood? _knownFoodFor(String name) {
   final normalized = name.trim().toLowerCase();
   if (normalized.isEmpty) return null;
+  _KnownFood? bestMatch;
+  var bestLength = 0;
   for (final food in _knownFoods) {
     for (final alias in food.aliases) {
-      if (normalized.contains(alias)) return food;
+      if (normalized.contains(alias) && alias.length > bestLength) {
+        bestMatch = food;
+        bestLength = alias.length;
+      }
     }
   }
-  return null;
+  return bestMatch;
 }
 
 String? knownFoodKhmerName(String name) => _knownFoodFor(name)?.khmerName;

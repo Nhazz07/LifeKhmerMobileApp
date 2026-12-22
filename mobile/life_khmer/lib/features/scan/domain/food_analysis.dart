@@ -7,6 +7,7 @@ class FoodAnalysis {
     required this.estimatedCalories,
     required this.estimatedProtein,
     required this.estimatedCarbohydrates,
+    required this.estimatedSugar,
     required this.estimatedFat,
     required this.suggestedPortionGrams,
     required this.isEstimate,
@@ -25,6 +26,7 @@ class FoodAnalysis {
       estimatedCalories: _toDouble(json['estimatedCalories']),
       estimatedProtein: _toDouble(json['estimatedProtein']),
       estimatedCarbohydrates: _toDouble(json['estimatedCarbohydrates']),
+      estimatedSugar: _toDouble(json['estimatedSugar']),
       estimatedFat: _toDouble(json['estimatedFat']),
       suggestedPortionGrams: _toDouble(json['suggestedPortionGrams']),
       isEstimate: json['isEstimate'] as bool? ?? true,
@@ -43,6 +45,7 @@ class FoodAnalysis {
   final double estimatedCalories;
   final double estimatedProtein;
   final double estimatedCarbohydrates;
+  final double estimatedSugar;
   final double estimatedFat;
   final double suggestedPortionGrams;
   final bool isEstimate;

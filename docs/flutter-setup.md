@@ -19,11 +19,11 @@ From `backend/life-khmer-api`:
 
 ```bash
 cp .env.example .env
-# Edit .env: set DB_PASSWORD and a strong base64 JWT_SECRET; optionally set AI_API_KEY/Cloudinary values.
+# Edit .env: set DB_PASSWORD and a strong base64 JWT_SECRET; optionally set OPENROUTER_API_KEY (or AI_API_KEY)/Cloudinary values.
 ./mvnw spring-boot:run
 ```
 
-The API listens on `http://localhost:8090`; the mobile API base path is `/api/v1/`. Flyway applies migrations `V1`–`V9` automatically. `JWT_SECRET` is required and has no default; the database defaults in `application.properties` are development conveniences only.
+The API listens on `http://localhost:8090`; the mobile API base path is `/api/v1/`. Flyway applies migrations `V1`–`V11` automatically. `JWT_SECRET` is required and has no default; the database defaults in `application.properties` are development conveniences only.
 
 Useful local URLs:
 
@@ -33,7 +33,7 @@ Useful local URLs:
 
 ### Optional backend integrations
 
-- **AI food analysis**: set `AI_API_KEY`. Without it, `POST /api/v1/food-analysis/analyze` returns `503` service unavailable.
+- **AI food analysis (OpenRouter)**: set `OPENROUTER_API_KEY` (or `AI_API_KEY` as fallback). Defaults use the OpenAI-compatible OpenRouter endpoint `https://openrouter.ai/api/v1` and vision model `openai/gpt-4o-mini`; override with `AI_BASE_URL`, `AI_VISION_MODEL`, and optional `AI_HTTP_REFERER`/`AI_APP_TITLE`. Without a key, `POST /api/v1/food-analysis/analyze` returns `503` service unavailable.
 - **Cloudinary image hosting**: set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. If unset or upload fails, analysis still completes without an image URL.
 - **Password reset**: the current `PasswordResetMailSender` implementation only logs reset events. Set `PASSWORD_RESET_LOG_TOKEN=true` only for local development to log the reset token; never enable it in production. No real email delivery provider is configured yet.
 
@@ -75,7 +75,7 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
 
 ### Deploy the backend
 
-The API can run anywhere that provides Java 21 (or Docker) and PostgreSQL. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, a base64 `JWT_SECRET` of at least 32 bytes, `JWT_EXPIRATION`, `JWT_REFRESH_TOKEN`, and `CORS_ALLOWED_ORIGINS`; optional keys are documented in `.env.example`. Flyway migrations `V1`–`V9` run on startup. The server listens on `PORT` when set (default `8090`). The root `Dockerfile` builds the executable jar and runs it with Java 21; it does not bundle `.env`, so configure secrets through the hosting platform's environment variables.
+The API can run anywhere that provides Java 21 (or Docker) and PostgreSQL. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, a base64 `JWT_SECRET` of at least 32 bytes, `JWT_EXPIRATION`, `JWT_REFRESH_TOKEN`, and `CORS_ALLOWED_ORIGINS`; optional keys (including `OPENROUTER_API_KEY`/`AI_API_KEY`) are documented in `.env.example`. Flyway migrations `V1`–`V11` run on startup. The server listens on `PORT` when set (default `8090`). The root `Dockerfile` builds the executable jar and runs it with Java 21; it does not bundle `.env`, so configure secrets through the hosting platform's environment variables.
 
 For a self-contained local Docker deployment (PostgreSQL + API):
 

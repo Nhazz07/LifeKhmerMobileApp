@@ -33,13 +33,13 @@ The mobile client talks to the Spring Boot API at `/api/v1/` using local JWT aut
 | Health | `POST health/measurements` | Protected | Add measurement form (type, value, optional secondary value for blood pressure, unit, recordedAt, notes). |
 | Health | `GET health/measurements` | Protected | Paginated history; mobile requests pages of 100 (up to 20 pages) with optional `type` filter. |
 | Health | `DELETE health/measurements/{id}` | Protected | Delete measurement action. |
-| Nutrition catalogue | `GET nutrition/foods` | Public | Paginated search/browse (`query`, `page`, `size=100`); matches English normalized names or Khmer `nameKm`; food responses include `nameKm`; first unfiltered page cached in Drift for offline browsing/search (both name fields). |
-| Nutrition catalogue | `GET nutrition/foods/{id}` | Public | Food detail including `nameKm`; falls back to cached catalog item when available. |
+| Nutrition catalogue | `GET nutrition/foods` | Public | Paginated search/browse (`query`, `page`, `size=100`); matches English normalized names or Khmer `nameKm`; food responses include `nameKm` and per-100 g nutrients including `sugarPer100g`; first unfiltered page cached in Drift for offline browsing/search (both name fields). |
+| Nutrition catalogue | `GET nutrition/foods/{id}` | Public | Food detail including `nameKm` and `sugarPer100g`; falls back to cached catalog item when available. |
 | Nutrition diary | `POST nutrition/meals` | Protected | Add meal (`foodId`, `mealType`, `portionGrams`, `consumedAt`, optional `notes`). |
 | Nutrition diary | `GET nutrition/meals` | Protected | Day diary query (`from`/`to` date, pagination). |
 | Nutrition diary | `DELETE nutrition/meals/{id}` | Protected | Delete meal action. |
 | Nutrition summary | `GET nutrition/summary` | Protected | Daily nutrient totals for selected date (`date=YYYY-MM-DD`); daily only. |
-| AI food analysis | `POST food-analysis/analyze` | Protected | Multipart image upload (`image`); requires backend `AI_API_KEY`; returns estimate fields and disclaimer. |
+| AI food analysis | `POST food-analysis/analyze` | Protected | Multipart image upload (`image`); requires backend `OPENROUTER_API_KEY` (or `AI_API_KEY`); returns estimate fields including `estimatedSugar` and disclaimer. |
 | AI food analysis | `POST food-analysis/{id}/confirm` | Protected | Confirm estimate into a meal (`mealType`, `portionGrams`, optional `customFoodName`, `consumedAt`, `notes`). |
 | Medications | `POST medications`, `GET medications`, `DELETE medications/{id}` | Protected | Create schedule, list all, and delete. (`GET medications/active` exists and has a repository helper but is not wired to a screen; the dashboard's active list comes from `/dashboard/summary`.) |
 | Medication logs | `POST medications/logs`, `GET medications/logs` | Protected | Record taken log (`medicationId`, `scheduledTime`, `takenAt`, `status: TAKEN`) and list logs. |

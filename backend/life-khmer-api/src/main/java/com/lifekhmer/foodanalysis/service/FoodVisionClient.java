@@ -14,6 +14,7 @@ public interface FoodVisionClient {
             BigDecimal calories,
             BigDecimal protein,
             BigDecimal carbohydrates,
+            BigDecimal sugar,
             BigDecimal fat,
             BigDecimal suggestedPortionGrams,
             String rawResponse

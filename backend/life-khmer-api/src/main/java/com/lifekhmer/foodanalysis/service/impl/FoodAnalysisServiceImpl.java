@@ -84,6 +84,7 @@ public class FoodAnalysisServiceImpl implements FoodAnalysisService {
         analysis.setEstimatedCalories(visionResult.calories());
         analysis.setEstimatedProtein(visionResult.protein());
         analysis.setEstimatedCarbohydrates(visionResult.carbohydrates());
+        analysis.setEstimatedSugar(visionResult.sugar());
         analysis.setEstimatedFat(visionResult.fat());
         analysis.setSuggestedPortionGrams(visionResult.suggestedPortionGrams() == null
                 ? DEFAULT_PORTION_GRAMS
@@ -156,7 +157,10 @@ public class FoodAnalysisServiceImpl implements FoodAnalysisService {
             protein = analysis.getEstimatedProtein().multiply(analysisScale);
             carbs = analysis.getEstimatedCarbohydrates().multiply(analysisScale);
             fat = analysis.getEstimatedFat().multiply(analysisScale);
-            sugar = BigDecimal.valueOf(3.0).multiply(factor);
+            BigDecimal estimatedSugar = analysis.getEstimatedSugar() == null
+                    ? BigDecimal.ZERO
+                    : analysis.getEstimatedSugar();
+            sugar = estimatedSugar.multiply(analysisScale);
             fiber = BigDecimal.valueOf(2.0).multiply(factor);
         }
 
@@ -318,6 +322,7 @@ public class FoodAnalysisServiceImpl implements FoodAnalysisService {
                 analysis.getEstimatedCalories(),
                 analysis.getEstimatedProtein(),
                 analysis.getEstimatedCarbohydrates(),
+                analysis.getEstimatedSugar(),
                 analysis.getEstimatedFat(),
                 analysis.getSuggestedPortionGrams(),
                 true,

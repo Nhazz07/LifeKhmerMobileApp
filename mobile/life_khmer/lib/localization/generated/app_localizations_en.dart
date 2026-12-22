@@ -413,6 +413,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutritionCalories => 'Calories';
 
   @override
+  String get nutritionSugar => 'Sugar';
+
+  @override
   String get nutritionSaveMeal => 'Record Meal';
 
   @override

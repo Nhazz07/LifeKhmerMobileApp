@@ -32,10 +32,14 @@ public class OpenAiFoodVisionClient implements FoodVisionClient {
 
     @Value("${app.openai.api-key:}")
     private String apiKey;
-    @Value("${app.openai.base-url:https://api.openai.com/v1}")
+    @Value("${app.openai.base-url:https://openrouter.ai/api/v1}")
     private String baseUrl;
-    @Value("${app.openai.model:gpt-4o-mini}")
+    @Value("${app.openai.model:openai/gpt-4o-mini}")
     private String model;
+    @Value("${app.openai.http-referer:}")
+    private String httpReferer;
+    @Value("${app.openai.app-title:LifeKhmer}")
+    private String appTitle;
     @Value("${app.openai.timeout-seconds:45}")
     private long timeoutSeconds;
 
@@ -60,7 +64,7 @@ public class OpenAiFoodVisionClient implements FoodVisionClient {
         String dataUrl = "data:" + contentType + ";base64,"
                 + Base64.getEncoder().encodeToString(content);
         ObjectNode payload = objectMapper.createObjectNode();
-        payload.put("model", model == null || model.isBlank() ? "gpt-4o-mini" : model.trim());
+        payload.put("model", model == null || model.isBlank() ? "openai/gpt-4o-mini" : model.trim());
         payload.put("temperature", 0.2);
 
         ObjectNode responseFormat = payload.putObject("response_format");
@@ -82,7 +86,8 @@ public class OpenAiFoodVisionClient implements FoodVisionClient {
                 "Identify the dish in this photo. Return JSON with fields: "
                         + "detectedFoodName (string), confidence (number 0-100), "
                         + "calories (kcal for the suggested portion), protein (g), "
-                        + "carbohydrates (g), fat (g), suggestedPortionGrams (number). "
+                        + "carbohydrates (g), sugar (g, total sugars), fat (g), "
+                        + "suggestedPortionGrams (number). "
                         + "Use non-negative numbers and estimate the whole visible serving.");
         ObjectNode imagePart = userContent.addObject();
         imagePart.put("type", "image_url");
@@ -91,10 +96,17 @@ public class OpenAiFoodVisionClient implements FoodVisionClient {
 
         HttpRequest request;
         try {
-            request = HttpRequest.newBuilder(URI.create(chatCompletionsUrl()))
+            HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(URI.create(chatCompletionsUrl()))
                     .timeout(Duration.ofSeconds(Math.max(5, timeoutSeconds)))
                     .header("Authorization", "Bearer " + apiKey.trim())
-                    .header("Content-Type", "application/json")
+                    .header("Content-Type", "application/json");
+            if (httpReferer != null && !httpReferer.isBlank()) {
+                requestBuilder.header("HTTP-Referer", httpReferer.trim());
+            }
+            if (appTitle != null && !appTitle.isBlank()) {
+                requestBuilder.header("X-Title", appTitle.trim());
+            }
+            request = requestBuilder
                     .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
                     .build();
         } catch (IllegalArgumentException exception) {
@@ -139,6 +151,7 @@ public class OpenAiFoodVisionClient implements FoodVisionClient {
             BigDecimal calories = requiredDecimal(root, "calories", "estimatedCalories");
             BigDecimal protein = requiredDecimal(root, "protein", "estimatedProtein");
             BigDecimal carbohydrates = requiredDecimal(root, "carbohydrates", "carbs", "estimatedCarbohydrates");
+            BigDecimal sugar = requiredDecimal(root, "sugar", "sugars", "estimatedSugar");
             BigDecimal fat = requiredDecimal(root, "fat", "estimatedFat");
 
             BigDecimal confidence = optionalDecimal(root, "confidence");
@@ -162,6 +175,7 @@ public class OpenAiFoodVisionClient implements FoodVisionClient {
                     nonNegative(calories, "calories"),
                     nonNegative(protein, "protein"),
                     nonNegative(carbohydrates, "carbohydrates"),
+                    nonNegative(sugar, "sugar"),
                     nonNegative(fat, "fat"),
                     portion.setScale(2, RoundingMode.HALF_UP),
                     json
@@ -175,7 +189,7 @@ public class OpenAiFoodVisionClient implements FoodVisionClient {
 
     private String chatCompletionsUrl() {
         String base = baseUrl == null || baseUrl.isBlank()
-                ? "https://api.openai.com/v1"
+                ? "https://openrouter.ai/api/v1"
                 : baseUrl.trim();
         while (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);

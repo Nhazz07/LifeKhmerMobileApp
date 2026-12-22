@@ -33,7 +33,7 @@ flutter build apk --debug
 flutter build linux --debug
 ```
 
-Verified on 2026-12-19: analyze clean, 28 tests passed, Android debug APK and Linux debug bundle built successfully.
+Verified on 2026-12-22: analyze clean, 32 tests passed. Android debug APK and Linux debug bundle were last verified on 2026-12-19.
 
 ## Regenerate generated files
 

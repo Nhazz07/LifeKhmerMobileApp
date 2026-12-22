@@ -415,6 +415,9 @@ class AppLocalizationsKm extends AppLocalizations {
   String get nutritionCalories => 'កាឡូរី';
 
   @override
+  String get nutritionSugar => 'ស្ករ';
+
+  @override
   String get nutritionSaveMeal => 'រក្សាទុកអាហារ';
 
   @override

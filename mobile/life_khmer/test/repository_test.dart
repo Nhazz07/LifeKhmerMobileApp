@@ -421,6 +421,7 @@ void main() {
             'estimatedCalories': 520,
             'estimatedProtein': 30,
             'estimatedCarbohydrates': 65,
+            'estimatedSugar': 8,
             'estimatedFat': 14,
             'suggestedPortionGrams': 300,
             'isEstimate': true,
@@ -462,6 +463,7 @@ void main() {
       );
       expect(analysis.id, 'analysis-1');
       expect(analysis.estimatedCalories, 520);
+      expect(analysis.estimatedSugar, 8);
 
       final meal = await repo.confirm(
         analysisId: analysis.id,

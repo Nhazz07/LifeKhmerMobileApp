@@ -111,6 +111,7 @@ class FoodAnalysisServiceTest {
         assertThat(response).isNotNull();
         assertThat(response.detectedFoodName()).isEqualTo("Fish Amok (Amok Trey)");
         assertThat(response.imageUrl()).isEqualTo("https://res.cloudinary.com/demo/image/upload/amok.jpg");
+        assertThat(response.estimatedSugar()).isEqualByComparingTo("6.0");
         assertThat(response.isEstimate()).isTrue();
         assertThat(response.disclaimer()).contains("guidance");
 
@@ -120,6 +121,7 @@ class FoodAnalysisServiceTest {
         assertThat(saved.getStatus()).isEqualTo("COMPLETED");
         assertThat(saved.getRawAiResponse()).contains("Fish Amok");
         assertThat(saved.getEstimatedCalories()).isEqualByComparingTo("362.5");
+        assertThat(saved.getEstimatedSugar()).isEqualByComparingTo("6.0");
     }
 
     @Test
@@ -201,6 +203,7 @@ class FoodAnalysisServiceTest {
         analysis.setEstimatedCalories(BigDecimal.valueOf(350));
         analysis.setEstimatedProtein(BigDecimal.valueOf(30));
         analysis.setEstimatedCarbohydrates(BigDecimal.valueOf(12));
+        analysis.setEstimatedSugar(BigDecimal.valueOf(8));
         analysis.setEstimatedFat(BigDecimal.valueOf(20));
 
         when(foodAnalysisRepository.findByIdAndUserId(analysisId, userId))
@@ -228,6 +231,7 @@ class FoodAnalysisServiceTest {
         assertThat(response.portionGrams()).isEqualByComparingTo("500");
         assertThat(response.calories()).isEqualByComparingTo("700");
         assertThat(response.protein()).isEqualByComparingTo("60");
+        assertThat(response.sugar()).isEqualByComparingTo("16");
         assertThat(analysis.getStatus()).isEqualTo("CONFIRMED");
     }
 
@@ -238,6 +242,7 @@ class FoodAnalysisServiceTest {
                 BigDecimal.valueOf(362.5),
                 BigDecimal.valueOf(30.0),
                 BigDecimal.valueOf(11.25),
+                BigDecimal.valueOf(6.0),
                 BigDecimal.valueOf(22.5),
                 BigDecimal.valueOf(250),
                 "{\"detectedFoodName\":\"" + name + "\"}"

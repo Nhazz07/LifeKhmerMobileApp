@@ -32,7 +32,7 @@ class OpenAiFoodVisionClientTest {
             String content = "```json\\n"
                     + "{\\\"detectedFoodName\\\":\\\"Fish Amok\\\",\\\"confidence\\\":93,"
                     + "\\\"calories\\\":360,\\\"protein\\\":30,\\\"carbohydrates\\\":11,"
-                    + "\\\"fat\\\":22,\\\"suggestedPortionGrams\\\":250}\\n```";
+                    + "\\\"sugar\\\":4,\\\"fat\\\":22,\\\"suggestedPortionGrams\\\":250}\\n```";
             String responseBody = "{\"choices\":[{\"message\":{\"content\":\"" + content + "\"}}]}";
             byte[] response = responseBody.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
@@ -60,10 +60,12 @@ class OpenAiFoodVisionClientTest {
         assertThat(result.calories()).isEqualByComparingTo("360");
         assertThat(result.protein()).isEqualByComparingTo("30");
         assertThat(result.carbohydrates()).isEqualByComparingTo("11");
+        assertThat(result.sugar()).isEqualByComparingTo("4");
         assertThat(result.fat()).isEqualByComparingTo("22");
         assertThat(result.suggestedPortionGrams()).isEqualByComparingTo("250");
         assertThat(authorization.get()).isEqualTo("Bearer test-key");
         assertThat(body.get()).contains("data:image/jpeg;base64,");
+        assertThat(body.get()).contains("sugar");
     }
 
     @Test
@@ -82,7 +84,10 @@ class OpenAiFoodVisionClientTest {
         assertThatThrownBy(() -> client.parseVisionResult("{\"detectedFoodName\":\"Amok\"}"))
                 .isInstanceOf(ServiceUnavailableException.class);
         assertThatThrownBy(() -> client.parseVisionResult(
-                "{\"detectedFoodName\":\"Amok\",\"calories\":-1,\"protein\":1,\"carbohydrates\":1,\"fat\":1}"))
+                "{\"detectedFoodName\":\"Amok\",\"calories\":-1,\"protein\":1,\"carbohydrates\":1,\"sugar\":1,\"fat\":1}"))
+                .isInstanceOf(ServiceUnavailableException.class);
+        assertThatThrownBy(() -> client.parseVisionResult(
+                "{\"detectedFoodName\":\"Amok\",\"calories\":100,\"protein\":1,\"carbohydrates\":1,\"sugar\":-1,\"fat\":1}"))
                 .isInstanceOf(ServiceUnavailableException.class);
     }
 

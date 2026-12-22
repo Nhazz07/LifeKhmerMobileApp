@@ -336,6 +336,7 @@ void main() {
         'estimatedCalories': 520,
         'estimatedProtein': 30,
         'estimatedCarbohydrates': 65,
+        'estimatedSugar': 8,
         'estimatedFat': 14,
         'suggestedPortionGrams': 300,
         'isEstimate': true,
@@ -343,6 +344,7 @@ void main() {
         'createdAt': '2026-12-18T12:00:00',
       });
       expect(analysis.isEstimate, isTrue);
+      expect(analysis.estimatedSugar, 8);
       expect(analysis.suggestedPortionGrams, 300);
 
       final guestInfo = GuestDashboardInfo.fromJson({
@@ -406,11 +408,33 @@ void main() {
         knownFoodKhmerName('Banana Flower Salad (Gnoam Chrouk)'),
         'ញាំត្រយូងចេក',
       );
+      expect(
+        knownFoodKhmerName('Cha Kroeung (Lemongrass Beef Stir-Fry)'),
+        'ឆាគ្រឿងសាច់គោ',
+      );
+      expect(knownFoodKhmerName('Banh Chiao (Khmer Savory Crepe)'), 'បាញ់ឆែវ');
+      expect(knownFoodKhmerName('Green Mango Salad (Niam Svaay)'), 'ញាំស្វាយ');
+      expect(
+        knownFoodKhmerName('Num Chek Chien (Banana Fritters)'),
+        'នំចេកចៀន',
+      );
+      expect(
+        knownFoodKhmerName('Kuy Teav Kho (Dried Phnom Penh Noodles)'),
+        'គុយទាវខ',
+      );
       expect(knownFoodKhmerName('Unknown dish'), isNull);
 
       expect(
         knownFoodAssetPath('Fish Amok (Amok Trey)'),
         'assets/images/foods/fish_amok.jpg',
+      );
+      expect(
+        knownFoodAssetPath('Green Mango Salad (Niam Svaay)'),
+        'assets/images/foods/green_mango_salad.jpg',
+      );
+      expect(
+        knownFoodAssetPath('Kuy Teav Kho (Dried Phnom Penh Noodles)'),
+        'assets/images/foods/kuy_teav_kho.jpg',
       );
       expect(knownFoodAssetPath('Unknown dish'), isNull);
     });

@@ -13,6 +13,7 @@ public record FoodAnalysisResponse(
         BigDecimal estimatedCalories,
         BigDecimal estimatedProtein,
         BigDecimal estimatedCarbohydrates,
+        BigDecimal estimatedSugar,
         BigDecimal estimatedFat,
         BigDecimal suggestedPortionGrams,
         boolean isEstimate,

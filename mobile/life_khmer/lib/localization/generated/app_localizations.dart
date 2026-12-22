@@ -878,6 +878,12 @@ abstract class AppLocalizations {
   /// **'Calories'**
   String get nutritionCalories;
 
+  /// No description provided for @nutritionSugar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sugar'**
+  String get nutritionSugar;
+
   /// No description provided for @nutritionSaveMeal.
   ///
   /// In en, this message translates to:
