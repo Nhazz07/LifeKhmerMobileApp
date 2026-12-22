@@ -77,7 +77,7 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
               child: Column(
                 children: [
                   FilledButton.icon(
@@ -149,14 +149,17 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen> {
                     },
                     child: shown.isEmpty
                         ? ListView(
-                            padding: const EdgeInsets.all(24),
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                             children: [
-                              EmptyState(
-                                icon: Icons.event_busy_outlined,
-                                title: _tab == 0
-                                    ? l10n.apptNoUpcoming
-                                    : l10n.apptNoPast,
-                                message: l10n.apptSchedule,
+                              AppCard(
+                                padding: EdgeInsets.zero,
+                                child: EmptyState(
+                                  icon: Icons.event_busy_outlined,
+                                  title: _tab == 0
+                                      ? l10n.apptNoUpcoming
+                                      : l10n.apptNoPast,
+                                  message: l10n.apptSchedule,
+                                ),
                               ),
                             ],
                           )
@@ -199,25 +202,39 @@ class _AppointmentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final status = appointment.status.toUpperCase();
     final isUpcoming = status == 'SCHEDULED';
+    final isCancelled = status == 'CANCELLED';
+    final badgeColor = isUpcoming
+        ? scheme.primary
+        : isCancelled
+        ? scheme.error
+        : scheme.onSurfaceVariant;
+    final statusBg = isUpcoming
+        ? scheme.primaryContainer
+        : isCancelled
+        ? scheme.errorContainer
+        : scheme.surfaceContainerHighest;
+    final statusFg = isUpcoming
+        ? scheme.onPrimaryContainer
+        : isCancelled
+        ? scheme.onErrorContainer
+        : scheme.onSurfaceVariant;
     return AppCard(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  Icons.event_available_rounded,
-                  color: theme.colorScheme.primary,
-                ),
+              AppIconBadge(
+                icon: Icons.event_available_rounded,
+                color: badgeColor,
+                size: 44,
+                iconSize: 22,
+                radius: 14,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -234,48 +251,61 @@ class _AppointmentCard extends StatelessWidget {
                     Text(
                       appointment.healthcareFacility,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
               ),
-              Chip(
-                label: Text(
-                  l10n.appointmentStatusName(appointment.status),
-                  style: theme.textTheme.labelSmall,
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: statusBg,
+                  borderRadius: BorderRadius.circular(999),
                 ),
-                visualDensity: VisualDensity.compact,
-                backgroundColor: isUpcoming
-                    ? theme.colorScheme.primaryContainer
-                    : theme.colorScheme.surfaceContainerHighest,
+                child: Text(
+                  l10n.appointmentStatusName(appointment.status),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: statusFg,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           _InfoRow(
             icon: Icons.schedule_rounded,
             text: formatDateTime(appointment.appointmentTime),
+            emphasize: true,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 7),
           _InfoRow(icon: Icons.assignment_outlined, text: appointment.purpose),
           if (appointment.notes != null &&
               appointment.notes!.trim().isNotEmpty) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 7),
             _InfoRow(icon: Icons.notes_rounded, text: appointment.notes!),
           ],
-          const SizedBox(height: 6),
+          const SizedBox(height: 7),
           _InfoRow(
             icon: Icons.notifications_active_outlined,
             text:
                 '${l10n.apptReminderLabel}: ${appointment.reminderMinutesBefore}',
           ),
           if (onCancel != null) ...[
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: onCancel,
-              icon: const Icon(Icons.cancel_outlined),
-              label: Text(l10n.apptCancel),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: onCancel,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: scheme.error,
+                  side: BorderSide(color: scheme.error.withValues(alpha: 0.35)),
+                ),
+                icon: const Icon(Icons.cancel_outlined),
+                label: Text(l10n.apptCancel),
+              ),
             ),
           ],
         ],
@@ -285,20 +315,40 @@ class _AppointmentCard extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.text});
+  const _InfoRow({
+    required this.icon,
+    required this.text,
+    this.emphasize = false,
+  });
 
   final IconData icon;
   final String text;
+  final bool emphasize;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(icon, size: 17, color: scheme.onSurfaceVariant),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(
+            text,
+            style:
+                (emphasize
+                        ? theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          )
+                        : theme.textTheme.bodyMedium)
+                    ?.copyWith(height: 1.35),
+          ),
+        ),
       ],
     );
   }
@@ -402,6 +452,7 @@ class _AddAppointmentSheetState extends ConsumerState<_AddAppointmentSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Padding(
       padding: EdgeInsets.only(
         left: 20,
@@ -416,27 +467,14 @@ class _AddAppointmentSheetState extends ConsumerState<_AddAppointmentSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                l10n.apptSchedule,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              AppSheetHeader(title: l10n.apptSchedule),
               const SizedBox(height: 18),
               TextFormField(
                 controller: _doctorController,
-                decoration: InputDecoration(labelText: l10n.apptDoctor),
+                decoration: InputDecoration(
+                  labelText: l10n.apptDoctor,
+                  prefixIcon: const Icon(Icons.person_outline_rounded),
+                ),
                 validator: (value) => (value == null || value.trim().isEmpty)
                     ? l10n.apptDoctorRequired
                     : null,
@@ -444,7 +482,10 @@ class _AddAppointmentSheetState extends ConsumerState<_AddAppointmentSheet> {
               const SizedBox(height: 14),
               TextFormField(
                 controller: _facilityController,
-                decoration: InputDecoration(labelText: l10n.apptFacility),
+                decoration: InputDecoration(
+                  labelText: l10n.apptFacility,
+                  prefixIcon: const Icon(Icons.local_hospital_outlined),
+                ),
                 validator: (value) => (value == null || value.trim().isEmpty)
                     ? l10n.apptFacilityRequired
                     : null,
@@ -452,19 +493,34 @@ class _AddAppointmentSheetState extends ConsumerState<_AddAppointmentSheet> {
               const SizedBox(height: 14),
               TextFormField(
                 controller: _purposeController,
-                decoration: InputDecoration(labelText: l10n.apptPurpose),
+                decoration: InputDecoration(
+                  labelText: l10n.apptPurpose,
+                  prefixIcon: const Icon(Icons.assignment_outlined),
+                ),
                 validator: (value) => (value == null || value.trim().isEmpty)
                     ? l10n.apptPurposeRequired
                     : null,
               ),
               const SizedBox(height: 14),
               AppCard(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(6),
                 child: ListTile(
                   dense: true,
-                  leading: const Icon(Icons.schedule_rounded),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  leading: AppIconBadge(
+                    icon: Icons.schedule_rounded,
+                    color: scheme.primary,
+                    size: 36,
+                    iconSize: 18,
+                    radius: 11,
+                  ),
                   title: Text(l10n.apptTime),
-                  subtitle: Text(formatDateTime(_appointmentTime)),
+                  subtitle: Text(
+                    formatDateTime(_appointmentTime),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   trailing: TextButton(
                     onPressed: _saving ? null : _pickDateTime,
                     child: Text(l10n.apptSelectDateTime),
@@ -485,13 +541,20 @@ class _AddAppointmentSheetState extends ConsumerState<_AddAppointmentSheet> {
                 controller: _notesController,
                 maxLines: 2,
                 maxLength: 1000,
-                decoration: InputDecoration(labelText: l10n.apptNotes),
+                decoration: InputDecoration(
+                  labelText: l10n.apptNotes,
+                  alignLabelWithHint: true,
+                ),
               ),
               if (_error != null) ...[
-                const SizedBox(height: 6),
-                Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+                const SizedBox(height: 8),
+                AppNotice(
+                  icon: Icons.error_outline_rounded,
+                  message: _error!,
+                  color: scheme.error,
+                ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               FilledButton(
                 onPressed: _saving ? null : _submit,
                 child: _saving

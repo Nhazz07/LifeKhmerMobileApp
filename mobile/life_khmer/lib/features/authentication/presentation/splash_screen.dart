@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/app_widgets.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -14,20 +15,8 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                borderRadius: BorderRadius.circular(28),
-              ),
-              child: Icon(
-                Icons.favorite_rounded,
-                color: theme.colorScheme.onPrimary,
-                size: 42,
-              ),
-            ),
-            const SizedBox(height: 20),
+            const AppBrandMark(size: 86),
+            const SizedBox(height: 22),
             Text(
               l10n.appName,
               style: theme.textTheme.headlineMedium?.copyWith(

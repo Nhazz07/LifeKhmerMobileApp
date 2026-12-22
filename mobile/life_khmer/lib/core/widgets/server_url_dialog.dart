@@ -53,13 +53,25 @@ class _ServerUrlDialogState extends State<_ServerUrlDialog> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return AlertDialog(
-      title: Text(l10n.settingsServerUrl),
+      title: Row(
+        children: [
+          AppIconBadge(
+            icon: Icons.dns_outlined,
+            color: theme.colorScheme.primary,
+            size: 36,
+            iconSize: 18,
+            radius: 11,
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: Text(l10n.settingsServerUrl)),
+        ],
+      ),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TextFormField(
                 controller: _controller,
@@ -71,6 +83,7 @@ class _ServerUrlDialogState extends State<_ServerUrlDialog> {
                 decoration: InputDecoration(
                   labelText: l10n.settingsServerUrl,
                   hintText: l10n.settingsServerUrlHint,
+                  prefixIcon: const Icon(Icons.link_rounded),
                 ),
                 validator: (value) =>
                     AppConfig.normalizeApiBaseUrl(value) == null
@@ -78,11 +91,10 @@ class _ServerUrlDialogState extends State<_ServerUrlDialog> {
                     : null,
               ),
               const SizedBox(height: 12),
-              Text(
-                l10n.settingsServerUrlHelp,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+              AppNotice(
+                icon: Icons.info_outline_rounded,
+                message: l10n.settingsServerUrlHelp,
+                color: theme.colorScheme.primary,
               ),
             ],
           ),

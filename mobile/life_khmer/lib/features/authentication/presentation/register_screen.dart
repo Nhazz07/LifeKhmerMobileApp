@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/app_widgets.dart';
 import '../presentation/auth_controller.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -76,6 +77,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final dateText = _dateOfBirth == null
         ? l10n.profileSelectDob
         : _isoDate(_dateOfBirth)!;
@@ -84,14 +86,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
+              constraints: const BoxConstraints(maxWidth: 440),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: AppBrandMark(size: 52),
+                    ),
+                    const SizedBox(height: 20),
                     Text(
                       l10n.authSignUp,
                       style: theme.textTheme.headlineMedium?.copyWith(
@@ -102,7 +109,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Text(
                       l10n.authCreateAccountSubtitle,
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -165,33 +172,32 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 16),
                     InkWell(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(14),
                       onTap: _submitting ? null : _pickDate,
                       child: InputDecorator(
                         decoration: InputDecoration(
                           labelText: l10n.authDateOfBirth,
                           prefixIcon: const Icon(Icons.cake_outlined),
-                          suffixIcon: const Icon(Icons.calendar_today_outlined),
-                        ),
-                        child: Text(dateText),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    if (_error != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.errorContainer,
-                          borderRadius: BorderRadius.circular(14),
+                          suffixIcon: const Icon(Icons.expand_more_rounded),
                         ),
                         child: Text(
-                          _error!,
-                          style: TextStyle(
-                            color: theme.colorScheme.onErrorContainer,
+                          dateText,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: _dateOfBirth == null
+                                ? scheme.onSurfaceVariant
+                                : scheme.onSurface,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                    ),
+                    const SizedBox(height: 16),
+                    if (_error != null) ...[
+                      AppNotice(
+                        icon: Icons.error_outline_rounded,
+                        message: _error!,
+                        color: scheme.error,
+                      ),
+                      const SizedBox(height: 14),
                     ],
                     FilledButton(
                       onPressed: _submitting ? null : _submit,

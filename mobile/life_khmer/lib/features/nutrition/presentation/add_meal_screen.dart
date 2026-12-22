@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/l10n/domain_labels.dart';
 import '../../../core/l10n/food_localization.dart';
 import '../../../core/l10n/l10n.dart';
@@ -117,6 +118,7 @@ class _AddMealScreenState extends ConsumerState<AddMealScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final foodAsync = ref.watch(foodDetailProvider(widget.foodId));
     return Scaffold(
       appBar: AppBar(
@@ -150,28 +152,42 @@ class _AddMealScreenState extends ConsumerState<AddMealScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AppCard(
+                      padding: const EdgeInsets.all(14),
                       child: Row(
                         children: [
                           FoodImage(
                             foodName: food.name,
-                            width: 52,
-                            height: 52,
+                            width: 56,
+                            height: 56,
                             borderRadius: 14,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
                               displayName,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
                           ),
-                          Text(
-                            '${(food.caloriesPer100g * factor).toStringAsFixed(0)} ${l10n.commonKcal}',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w800,
+                          const SizedBox(width: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: scheme.primary.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: Text(
+                              '${(food.caloriesPer100g * factor).toStringAsFixed(0)} ${l10n.commonKcal}',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: scheme.primary,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ],
@@ -182,7 +198,7 @@ class _AddMealScreenState extends ConsumerState<AddMealScreen> {
                       initialValue: _mealType,
                       decoration: InputDecoration(
                         labelText: l10n.nutritionMealType,
-                        prefixIcon: const Icon(Icons.schedule_rounded),
+                        prefixIcon: const Icon(Icons.restaurant_menu_rounded),
                       ),
                       items: MealType.values
                           .map(
@@ -222,9 +238,12 @@ class _AddMealScreenState extends ConsumerState<AddMealScreen> {
                       padding: const EdgeInsets.all(12),
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.schedule_rounded,
-                            color: theme.colorScheme.primary,
+                          const AppIconBadge(
+                            icon: Icons.schedule_rounded,
+                            color: AppColors.blue,
+                            size: 40,
+                            iconSize: 20,
+                            radius: 12,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -234,13 +253,15 @@ class _AddMealScreenState extends ConsumerState<AddMealScreen> {
                                 Text(
                                   l10n.nutritionLoggedAt,
                                   style: theme.textTheme.labelMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
+                                    color: scheme.onSurfaceVariant,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   formatDateTime(_consumedAt),
-                                  style: theme.textTheme.bodyLarge,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ],
                             ),
@@ -264,44 +285,92 @@ class _AddMealScreenState extends ConsumerState<AddMealScreen> {
                     ),
                     const SizedBox(height: 8),
                     AppCard(
+                      padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            l10n.nutritionPerServing,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.nutritionPerServing,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.surfaceContainer,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  '${portion.toStringAsFixed(0)} ${l10n.commonGrams}',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _PreviewStat(
+                                  label: l10n.nutritionCalories,
+                                  value:
+                                      '${(food.caloriesPer100g * factor).toStringAsFixed(0)} ${l10n.commonKcal}',
+                                  color: scheme.primary,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _PreviewStat(
+                                  label: l10n.dashProtein,
+                                  value:
+                                      '${(food.proteinPer100g * factor).toStringAsFixed(1)} ${l10n.commonGrams}',
+                                  color: scheme.primary,
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 10),
-                          _PreviewRow(
-                            label: l10n.nutritionCalories,
-                            value:
-                                '${(food.caloriesPer100g * factor).toStringAsFixed(0)} ${l10n.commonKcal}',
-                          ),
-                          _PreviewRow(
-                            label: l10n.dashProtein,
-                            value:
-                                '${(food.proteinPer100g * factor).toStringAsFixed(1)} ${l10n.commonGrams}',
-                          ),
-                          _PreviewRow(
-                            label: l10n.dashCarbs,
-                            value:
-                                '${(food.carbohydratesPer100g * factor).toStringAsFixed(1)} ${l10n.commonGrams}',
-                          ),
-                          _PreviewRow(
-                            label: l10n.dashFat,
-                            value:
-                                '${(food.fatPer100g * factor).toStringAsFixed(1)} ${l10n.commonGrams}',
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _PreviewStat(
+                                  label: l10n.dashCarbs,
+                                  value:
+                                      '${(food.carbohydratesPer100g * factor).toStringAsFixed(1)} ${l10n.commonGrams}',
+                                  color: AppColors.amber,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _PreviewStat(
+                                  label: l10n.dashFat,
+                                  value:
+                                      '${(food.fatPer100g * factor).toStringAsFixed(1)} ${l10n.commonGrams}',
+                                  color: AppColors.coral,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 12),
-                      Text(
-                        _error!,
-                        style: TextStyle(color: theme.colorScheme.error),
+                      AppNotice(
+                        icon: Icons.error_outline_rounded,
+                        message: _error!,
+                        color: scheme.error,
                       ),
                     ],
                     const SizedBox(height: 16),
@@ -328,31 +397,60 @@ class _AddMealScreenState extends ConsumerState<AddMealScreen> {
   }
 }
 
-class _PreviewRow extends StatelessWidget {
-  const _PreviewRow({required this.label, required this.value});
+class _PreviewStat extends StatelessWidget {
+  const _PreviewStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final String value;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
+    final scheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Text(
-              label,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+          Row(
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
-            ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
           ),
-          Text(
-            value,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],

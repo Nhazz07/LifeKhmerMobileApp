@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/l10n/domain_labels.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/formatters.dart';
@@ -105,6 +106,7 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(fallbackLocation: '/health'),
@@ -152,6 +154,7 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
                         ? l10n.healthSystolic
                         : l10n.healthValue,
                     prefixIcon: const Icon(Icons.straighten_rounded),
+                    suffixText: _type.defaultUnit,
                   ),
                   validator: (value) {
                     final number = double.tryParse(
@@ -173,6 +176,7 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
                     decoration: InputDecoration(
                       labelText: l10n.healthDiastolic,
                       prefixIcon: const Icon(Icons.favorite_border_rounded),
+                      suffixText: _type.defaultUnit,
                     ),
                     validator: (value) {
                       final number = double.tryParse(
@@ -200,9 +204,12 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.schedule_rounded,
-                        color: theme.colorScheme.primary,
+                      const AppIconBadge(
+                        icon: Icons.schedule_rounded,
+                        color: AppColors.blue,
+                        size: 40,
+                        iconSize: 20,
+                        radius: 12,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -212,13 +219,15 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
                             Text(
                               l10n.healthSelectDate,
                               style: theme.textTheme.labelMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                                color: scheme.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               formatDateTime(_recordedAt),
-                              style: theme.textTheme.bodyLarge,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ],
                         ),
@@ -242,9 +251,10 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 8),
-                  Text(
-                    _error!,
-                    style: TextStyle(color: theme.colorScheme.error),
+                  AppNotice(
+                    icon: Icons.error_outline_rounded,
+                    message: _error!,
+                    color: scheme.error,
                   ),
                 ],
                 const SizedBox(height: 16),

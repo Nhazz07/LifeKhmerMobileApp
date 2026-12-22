@@ -15,6 +15,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final settings = ref.watch(settingsProvider);
     final isGuest = ref.watch(authControllerProvider).isGuest;
 
@@ -30,50 +31,30 @@ class SettingsScreen extends ConsumerWidget {
             Text(
               l10n.settingsSubtitle,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: scheme.onSurfaceVariant,
+                height: 1.4,
               ),
             ),
             if (isGuest) ...[
               const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.secondaryContainer.withValues(
-                    alpha: 0.6,
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      color: theme.colorScheme.onSecondaryContainer,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        l10n.settingsGuestNote,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSecondaryContainer,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              AppNotice(
+                icon: Icons.info_outline_rounded,
+                message: l10n.settingsGuestNote,
+                color: scheme.secondary,
               ),
             ],
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
             SectionHeader(title: l10n.settingsLanguage),
             const SizedBox(height: 4),
             Text(
               l10n.settingsLanguageSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: scheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 8),
             AppCard(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(6),
               child: Column(
                 children: [
                   _SelectionTile(
@@ -98,12 +79,12 @@ class SettingsScreen extends ConsumerWidget {
             Text(
               l10n.settingsThemeSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: scheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 8),
             AppCard(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(6),
               child: Column(
                 children: [
                   _SelectionTile(
@@ -141,51 +122,56 @@ class SettingsScreen extends ConsumerWidget {
             Text(
               l10n.settingsServerSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: scheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 8),
             AppCard(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(6),
               child: ListTile(
                 onTap: () => showServerUrlDialog(context, ref),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                leading: Icon(
-                  Icons.dns_outlined,
-                  color: theme.colorScheme.primary,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                leading: AppIconBadge(
+                  icon: Icons.dns_outlined,
+                  color: scheme.primary,
+                  size: 38,
+                  iconSize: 19,
+                  radius: 11,
                 ),
-                title: Text(l10n.settingsServerUrl),
+                title: Text(
+                  l10n.settingsServerUrl,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 subtitle: Text(
                   ref.watch(apiBaseUrlProvider),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
-                trailing: const Icon(Icons.chevron_right_rounded),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: scheme.outline,
+                ),
               ),
             ),
             const SizedBox(height: 24),
             SectionHeader(title: l10n.settingsAbout),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             AppCard(
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primary,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Icon(
-                          Icons.favorite_rounded,
-                          color: theme.colorScheme.onPrimary,
-                        ),
-                      ),
+                      const AppBrandMark(size: 46),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -200,16 +186,27 @@ class SettingsScreen extends ConsumerWidget {
                             Text(
                               l10n.appTagline,
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                                color: scheme.onSurfaceVariant,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      Text(
-                        l10n.settingsVersion,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          l10n.settingsVersion,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -217,28 +214,32 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: 14),
                   Text(
                     l10n.settingsAboutSubtitle,
-                    style: theme.textTheme.bodyMedium,
+                    style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             AppCard(
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(
-                        Icons.shield_outlined,
-                        color: theme.colorScheme.primary,
+                      AppIconBadge(
+                        icon: Icons.shield_outlined,
+                        color: scheme.primary,
+                        size: 36,
+                        iconSize: 18,
+                        radius: 11,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           l10n.settingsPrivacy,
                           style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
@@ -248,7 +249,8 @@ class SettingsScreen extends ConsumerWidget {
                   Text(
                     l10n.settingsPrivacyBody,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: scheme.onSurfaceVariant,
+                      height: 1.45,
                     ),
                   ),
                 ],
@@ -290,27 +292,36 @@ class _SelectionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return ListTile(
       onTap: onTap,
+      selected: selected,
+      tileColor: selected
+          ? scheme.primary.withValues(alpha: 0.07)
+          : Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      leading: Icon(
-        icon,
-        color: selected
-            ? theme.colorScheme.primary
-            : theme.colorScheme.onSurfaceVariant,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+      leading: AppIconBadge(
+        icon: icon,
+        color: selected ? scheme.primary : scheme.onSurfaceVariant,
+        size: 36,
+        iconSize: 18,
+        radius: 11,
       ),
       title: Text(
         label,
         style: theme.textTheme.bodyLarge?.copyWith(
+          color: selected ? scheme.primary : scheme.onSurface,
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         ),
       ),
-      trailing: selected
-          ? Icon(Icons.check_circle_rounded, color: theme.colorScheme.primary)
-          : Icon(
-              Icons.radio_button_unchecked_rounded,
-              color: theme.colorScheme.outline,
-            ),
+      trailing: Icon(
+        selected
+            ? Icons.check_circle_rounded
+            : Icons.radio_button_unchecked_rounded,
+        size: 22,
+        color: selected ? scheme.primary : scheme.outline,
+      ),
     );
   }
 }

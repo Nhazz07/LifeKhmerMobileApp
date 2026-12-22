@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/l10n/domain_labels.dart';
 import '../../../core/l10n/food_localization.dart';
 import '../../../core/l10n/l10n.dart';
@@ -93,6 +94,7 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final meals = ref.watch(dailyMealsProvider(_selectedDay));
     final summary = ref.watch(dailyNutritionSummaryProvider(_selectedDay));
     final isToday = isSameDay(_selectedDay, DateTime.now());
@@ -110,7 +112,7 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
             ]);
           },
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
+            padding: const EdgeInsets.only(bottom: 36),
             children: [
               AppPageHeader(
                 title: l10n.nutritionDiary,
@@ -118,7 +120,15 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
                 trailing: IconButton.filledTonal(
                   tooltip: l10n.nutritionCatalog,
                   onPressed: () => context.go('/nutrition/catalog'),
-                  icon: const Icon(Icons.menu_book_rounded),
+                  style: IconButton.styleFrom(
+                    backgroundColor: scheme.primaryContainer,
+                    foregroundColor: scheme.onPrimaryContainer,
+                    minimumSize: const Size(46, 46),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  icon: const Icon(Icons.menu_book_rounded, size: 21),
                 ),
               ),
               Padding(
@@ -128,8 +138,8 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
                   children: [
                     AppCard(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 6,
+                        horizontal: 6,
+                        vertical: 4,
                       ),
                       child: Row(
                         children: [
@@ -141,8 +151,16 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
                           Expanded(
                             child: TextButton.icon(
                               onPressed: _pickDate,
-                              icon: const Icon(Icons.calendar_today_outlined),
-                              label: Text(formatDate(_selectedDay)),
+                              icon: const Icon(
+                                Icons.calendar_today_outlined,
+                                size: 18,
+                              ),
+                              label: Text(
+                                formatDate(_selectedDay),
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
                             ),
                           ),
                           IconButton(
@@ -156,9 +174,17 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
                     const SizedBox(height: 16),
                     summary.when(
                       loading: () => const AppCard(
-                        child: Center(child: CircularProgressIndicator()),
+                        padding: EdgeInsets.all(28),
+                        child: Center(
+                          child: SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: CircularProgressIndicator(strokeWidth: 3),
+                          ),
+                        ),
                       ),
                       error: (error, _) => AppCard(
+                        padding: const EdgeInsets.all(12),
                         child: Row(
                           children: [
                             Expanded(child: Text(l10n.messageFor(error))),
@@ -172,25 +198,13 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
                       ),
                       data: (data) => _DiarySummaryCard(summary: data),
                     ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.nutritionMeals,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        TextButton.icon(
-                          onPressed: () => context.go('/nutrition/catalog'),
-                          icon: const Icon(Icons.add, size: 18),
-                          label: Text(l10n.nutritionCatalog),
-                        ),
-                      ],
+                    const SizedBox(height: 22),
+                    SectionHeader(
+                      title: l10n.nutritionMeals,
+                      actionLabel: l10n.nutritionCatalog,
+                      onAction: () => context.go('/nutrition/catalog'),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     meals.when(
                       loading: () => LoadingView(message: l10n.commonLoading),
                       error: (error, _) => ErrorView(
@@ -199,10 +213,13 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
                       ),
                       data: (items) {
                         if (items.isEmpty) {
-                          return EmptyState(
-                            icon: Icons.restaurant_outlined,
-                            title: l10n.nutritionNoMealsToday,
-                            message: l10n.nutritionDiarySubtitle,
+                          return AppCard(
+                            padding: EdgeInsets.zero,
+                            child: EmptyState(
+                              icon: Icons.restaurant_outlined,
+                              title: l10n.nutritionNoMealsToday,
+                              message: l10n.nutritionDiarySubtitle,
+                            ),
                           );
                         }
                         return Column(
@@ -240,6 +257,7 @@ class _DiarySummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return AppCard(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -248,42 +266,39 @@ class _DiarySummaryCard extends StatelessWidget {
           Text(
             l10n.nutritionDailySummary,
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Row(
             children: [
-              Container(
-                width: 72,
-                height: 72,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.local_fire_department_rounded,
-                  size: 34,
-                  color: theme.colorScheme.primary,
-                ),
+              const AppIconBadge(
+                icon: Icons.local_fire_department_rounded,
+                color: AppColors.amber,
+                size: 54,
+                iconSize: 27,
+                radius: 17,
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       l10n.nutritionCalories,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${summary.calories.toStringAsFixed(0)} ${l10n.commonKcal}',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '${summary.calories.toStringAsFixed(0)} ${l10n.commonKcal}',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ],
@@ -291,7 +306,7 @@ class _DiarySummaryCard extends StatelessWidget {
               ),
             ],
           ),
-          const Divider(height: 26),
+          const Divider(height: 28),
           Row(
             children: [
               Expanded(
@@ -299,20 +314,25 @@ class _DiarySummaryCard extends StatelessWidget {
                   label: l10n.dashProtein,
                   value: summary.protein,
                   unit: l10n.commonGrams,
+                  color: scheme.primary,
                 ),
               ),
+              const SizedBox(width: 8),
               Expanded(
                 child: _MacroValue(
                   label: l10n.dashCarbs,
                   value: summary.carbohydrates,
                   unit: l10n.commonGrams,
+                  color: AppColors.amber,
                 ),
               ),
+              const SizedBox(width: 8),
               Expanded(
                 child: _MacroValue(
                   label: l10n.dashFat,
                   value: summary.fat,
                   unit: l10n.commonGrams,
+                  color: AppColors.coral,
                 ),
               ),
             ],
@@ -328,31 +348,60 @@ class _MacroValue extends StatelessWidget {
     required this.label,
     required this.value,
     required this.unit,
+    required this.color,
   });
 
   final String label;
   final double value;
   final String unit;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+    final scheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          '${value.toStringAsFixed(1)} $unit',
-          style: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w800,
+          const SizedBox(height: 5),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '${value.toStringAsFixed(1)} $unit',
+              maxLines: 1,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -367,8 +416,10 @@ class _MealCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final displayName = localizedFoodName(context, name: meal.foodName);
     return AppCard(
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -377,8 +428,8 @@ class _MealCard extends StatelessWidget {
             children: [
               FoodImage(
                 foodName: meal.foodName,
-                width: 44,
-                height: 44,
+                width: 54,
+                height: 54,
                 borderRadius: 14,
               ),
               const SizedBox(width: 12),
@@ -388,66 +439,117 @@ class _MealCard extends StatelessWidget {
                   children: [
                     Text(
                       displayName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 4),
                     Text(
                       '${l10n.mealTypeName(meal.mealType)} • ${formatTime(meal.consumedAt)} • ${meal.portionGrams.toStringAsFixed(0)} ${l10n.commonGrams}',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
               ),
-              Text(
-                '${meal.calories.toStringAsFixed(0)} ${l10n.commonKcal}',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              IconButton(
-                tooltip: l10n.commonDelete,
-                onPressed: onDelete,
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  color: theme.colorScheme.error,
-                ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Text(
+                      '${meal.calories.toStringAsFixed(0)} ${l10n.commonKcal}',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: IconButton(
+                      tooltip: l10n.commonDelete,
+                      onPressed: onDelete,
+                      padding: EdgeInsets.zero,
+                      iconSize: 19,
+                      style: IconButton.styleFrom(
+                        foregroundColor: scheme.error,
+                      ),
+                      icon: const Icon(Icons.delete_outline_rounded),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Wrap(
-            spacing: 12,
-            runSpacing: 4,
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Text(
-                '${l10n.dashProtein}: ${meal.protein.toStringAsFixed(1)} ${l10n.commonGrams}',
-                style: theme.textTheme.bodySmall,
+              _MacroTag(
+                label:
+                    '${l10n.dashProtein} ${meal.protein.toStringAsFixed(1)} ${l10n.commonGrams}',
               ),
-              Text(
-                '${l10n.dashCarbs}: ${meal.carbohydrates.toStringAsFixed(1)} ${l10n.commonGrams}',
-                style: theme.textTheme.bodySmall,
+              _MacroTag(
+                label:
+                    '${l10n.dashCarbs} ${meal.carbohydrates.toStringAsFixed(1)} ${l10n.commonGrams}',
               ),
-              Text(
-                '${l10n.dashFat}: ${meal.fat.toStringAsFixed(1)} ${l10n.commonGrams}',
-                style: theme.textTheme.bodySmall,
+              _MacroTag(
+                label:
+                    '${l10n.dashFat} ${meal.fat.toStringAsFixed(1)} ${l10n.commonGrams}',
               ),
             ],
           ),
           if (meal.notes != null && meal.notes!.trim().isNotEmpty) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 10),
             Text(
               meal.notes!,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: scheme.onSurfaceVariant,
               ),
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _MacroTag extends StatelessWidget {
+  const _MacroTag({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: scheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

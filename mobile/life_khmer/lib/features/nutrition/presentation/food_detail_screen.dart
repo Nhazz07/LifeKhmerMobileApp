@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/l10n/food_localization.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_widgets.dart';
@@ -18,6 +19,7 @@ class FoodDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final food = ref.watch(foodDetailProvider(foodId));
     final authenticated = ref.watch(authControllerProvider).isAuthenticated;
 
@@ -45,8 +47,8 @@ class FoodDetailScreen extends ConsumerWidget {
                 FoodImage(
                   foodName: item.name,
                   width: double.infinity,
-                  height: 190,
-                  borderRadius: 22,
+                  height: 210,
+                  borderRadius: 24,
                 ),
                 const SizedBox(height: 16),
                 AppCard(
@@ -58,30 +60,59 @@ class FoodDetailScreen extends ConsumerWidget {
                         displayName,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w800,
+                          height: 1.2,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 6),
                       Text(
                         l10n.nutritionPer100g,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      Center(
-                        child: Column(
+                      const SizedBox(height: 18),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer.withValues(
+                            alpha: 0.55,
+                          ),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Row(
                           children: [
-                            Text(
-                              item.caloriesPer100g.toStringAsFixed(0),
-                              style: theme.textTheme.displaySmall?.copyWith(
-                                color: theme.colorScheme.primary,
-                                fontWeight: FontWeight.w900,
-                              ),
+                            const AppIconBadge(
+                              icon: Icons.local_fire_department_rounded,
+                              color: AppColors.amber,
+                              size: 50,
+                              iconSize: 26,
+                              radius: 16,
                             ),
-                            Text(
-                              '${l10n.commonKcal} ${l10n.nutritionPer100g}',
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      '${item.caloriesPer100g.toStringAsFixed(0)} ${l10n.commonKcal}',
+                                      style: theme.textTheme.headlineSmall
+                                          ?.copyWith(
+                                            color: scheme.primary,
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                    ),
+                                  ),
+                                  Text(
+                                    l10n.nutritionPer100g,
+                                    style: theme.textTheme.labelMedium
+                                        ?.copyWith(
+                                          color: scheme.onSurfaceVariant,
+                                        ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -90,31 +121,41 @@ class FoodDetailScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 SectionHeader(title: l10n.dashMacros),
-                const SizedBox(height: 8),
-                _MacroTile(
-                  label: l10n.dashProtein,
-                  value: item.proteinPer100g,
-                  color: theme.colorScheme.primary,
-                ),
                 const SizedBox(height: 10),
-                _MacroTile(
-                  label: l10n.dashCarbs,
-                  value: item.carbohydratesPer100g,
-                  color: const Color(0xFFE9A23B),
-                ),
-                const SizedBox(height: 10),
-                _MacroTile(
-                  label: l10n.nutritionSugar,
-                  value: item.sugarPer100g,
-                  color: const Color(0xFF9B6BD6),
-                ),
-                const SizedBox(height: 10),
-                _MacroTile(
-                  label: l10n.dashFat,
-                  value: item.fatPer100g,
-                  color: const Color(0xFFE07A5F),
+                AppCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  child: Column(
+                    children: [
+                      _MacroRow(
+                        label: l10n.dashProtein,
+                        value: item.proteinPer100g,
+                        color: scheme.primary,
+                      ),
+                      const Divider(height: 1),
+                      _MacroRow(
+                        label: l10n.dashCarbs,
+                        value: item.carbohydratesPer100g,
+                        color: AppColors.amber,
+                      ),
+                      const Divider(height: 1),
+                      _MacroRow(
+                        label: l10n.nutritionSugar,
+                        value: item.sugarPer100g,
+                        color: AppColors.violet,
+                      ),
+                      const Divider(height: 1),
+                      _MacroRow(
+                        label: l10n.dashFat,
+                        value: item.fatPer100g,
+                        color: AppColors.coral,
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 24),
                 FilledButton.icon(
@@ -138,8 +179,8 @@ class FoodDetailScreen extends ConsumerWidget {
   }
 }
 
-class _MacroTile extends StatelessWidget {
-  const _MacroTile({
+class _MacroRow extends StatelessWidget {
+  const _MacroRow({
     required this.label,
     required this.value,
     required this.color,
@@ -151,14 +192,16 @@ class _MacroTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
-    return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 13),
       child: Row(
         children: [
           Container(
-            width: 14,
-            height: 14,
+            width: 10,
+            height: 10,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 12),
@@ -170,16 +213,21 @@ class _MacroTile extends StatelessWidget {
               ),
             ),
           ),
-          Text(
-            '${value.toStringAsFixed(1)} ${l10nGrams(context)}',
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Text(
+              '${value.toStringAsFixed(1)} ${l10n.commonGrams}',
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
       ),
     );
   }
-
-  String l10nGrams(BuildContext context) => context.l10n.commonGrams;
 }

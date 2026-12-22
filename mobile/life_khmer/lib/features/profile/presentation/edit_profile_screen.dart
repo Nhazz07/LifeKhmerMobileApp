@@ -135,6 +135,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(fallbackLocation: '/profile'),
@@ -161,14 +162,24 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 ),
                 const SizedBox(height: 16),
                 AppCard(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(6),
                   child: ListTile(
-                    leading: const Icon(Icons.cake_outlined),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    leading: AppIconBadge(
+                      icon: Icons.cake_outlined,
+                      color: scheme.primary,
+                      size: 36,
+                      iconSize: 18,
+                      radius: 11,
+                    ),
                     title: Text(l10n.authDateOfBirth),
                     subtitle: Text(
                       _dateOfBirth == null
                           ? l10n.profileNotSet
                           : formatDate(_dateOfBirth!),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     trailing: _dateOfBirth == null
                         ? TextButton(
@@ -272,9 +283,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
-                  Text(
-                    _error!,
-                    style: TextStyle(color: theme.colorScheme.error),
+                  AppNotice(
+                    icon: Icons.error_outline_rounded,
+                    message: _error!,
+                    color: scheme.error,
                   ),
                 ],
                 const SizedBox(height: 20),

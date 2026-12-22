@@ -83,6 +83,7 @@ class _MedicationScreenState extends ConsumerState<MedicationScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final medications = ref.watch(medicationsProvider);
     final logs = ref.watch(medicationLogsProvider);
 
@@ -109,9 +110,9 @@ class _MedicationScreenState extends ConsumerState<MedicationScreen> {
                 icon: const Icon(Icons.add_rounded),
                 label: Text(l10n.medAdd),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
               SectionHeader(title: l10n.medToday),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               medications.when(
                 loading: () => LoadingView(message: l10n.commonLoading),
                 error: (error, _) => ErrorView(
@@ -120,10 +121,13 @@ class _MedicationScreenState extends ConsumerState<MedicationScreen> {
                 ),
                 data: (items) {
                   if (items.isEmpty) {
-                    return EmptyState(
-                      icon: Icons.medication_outlined,
-                      title: l10n.medNoActive,
-                      message: l10n.medAdd,
+                    return AppCard(
+                      padding: EdgeInsets.zero,
+                      child: EmptyState(
+                        icon: Icons.medication_outlined,
+                        title: l10n.medNoActive,
+                        message: l10n.medAdd,
+                      ),
                     );
                   }
                   final sorted = items.toList()
@@ -147,9 +151,9 @@ class _MedicationScreenState extends ConsumerState<MedicationScreen> {
                   );
                 },
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 22),
               SectionHeader(title: l10n.medLogsTitle),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               logs.when(
                 loading: () => LoadingView(message: l10n.commonLoading),
                 error: (error, _) => ErrorView(
@@ -159,68 +163,98 @@ class _MedicationScreenState extends ConsumerState<MedicationScreen> {
                 data: (items) {
                   if (items.isEmpty) {
                     return AppCard(
-                      child: Text(
-                        l10n.medNoLogs,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          AppIconBadge(
+                            icon: Icons.history_rounded,
+                            color: scheme.onSurfaceVariant,
+                            size: 40,
+                            iconSize: 20,
+                            radius: 12,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              l10n.medNoLogs,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     );
                   }
                   return AppCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 4,
+                    ),
                     child: Column(
                       children: [
                         for (var i = 0; i < items.length; i++) ...[
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.primary.withValues(
-                                    alpha: 0.1,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Row(
+                              children: [
+                                AppIconBadge(
+                                  icon: Icons.check_circle_outline_rounded,
+                                  color: scheme.primary,
+                                  size: 36,
+                                  iconSize: 18,
+                                  radius: 11,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        items[i].medicationName ?? '',
+                                        style: theme.textTheme.bodyLarge
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${l10n.medTakenAt}: ${formatDateTime(items[i].takenAt ?? items[i].scheduledTime)}',
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: scheme.onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ],
                                   ),
-                                  borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: Icon(
-                                  Icons.check_circle_outline_rounded,
-                                  size: 18,
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      items[i].medicationName ?? '',
-                                      style: theme.textTheme.bodyLarge
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: scheme.primary.withValues(
+                                      alpha: 0.1,
                                     ),
-                                    Text(
-                                      '${l10n.medTakenAt}: ${formatDateTime(items[i].takenAt ?? items[i].scheduledTime)}',
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            color: theme
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                          ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    l10n.medicationLogStatusName(
+                                      items[i].status,
                                     ),
-                                  ],
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: scheme.primary,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                l10n.medicationLogStatusName(items[i].status),
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: theme.colorScheme.primary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                          if (i != items.length - 1) const Divider(height: 20),
+                          if (i != items.length - 1) const Divider(height: 1),
                         ],
                       ],
                     ),
@@ -252,101 +286,123 @@ class _MedicationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return AppCard(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  Icons.medication_rounded,
-                  color: theme.colorScheme.primary,
-                ),
+              AppIconBadge(
+                icon: Icons.medication_rounded,
+                color: scheme.primary,
+                size: 44,
+                iconSize: 22,
+                radius: 14,
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            medication.name,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        Chip(
-                          label: Text(
-                            l10n.medicationActiveLabel(medication),
-                            style: theme.textTheme.labelSmall,
-                          ),
-                          visualDensity: VisualDensity.compact,
-                          backgroundColor: medication.active
-                              ? theme.colorScheme.primaryContainer
-                              : theme.colorScheme.surfaceContainerHighest,
-                        ),
-                      ],
+                    Text(
+                      medication.name,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Text(
                       '${medication.dosage} • ${medication.frequency}',
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                     if (medication.instructions != null &&
                         medication.instructions!.trim().isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        medication.instructions!,
-                        style: theme.textTheme.bodySmall,
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          medication.instructions!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            height: 1.35,
+                          ),
+                        ),
                       ),
                     ],
                     if (medication.startDate != null) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Text(
                         '${l10n.medStartDate}: ${medication.startDate}'
                         '${medication.endDate != null ? ' • ${l10n.medEndDate}: ${medication.endDate}' : ''}',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ],
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: l10n.commonDelete,
-                onPressed: onDelete,
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  color: theme.colorScheme.error,
+              const SizedBox(width: 6),
+              SizedBox(
+                width: 32,
+                height: 32,
+                child: IconButton(
+                  tooltip: l10n.commonDelete,
+                  onPressed: onDelete,
+                  padding: EdgeInsets.zero,
+                  iconSize: 19,
+                  style: IconButton.styleFrom(foregroundColor: scheme.error),
+                  icon: const Icon(Icons.delete_outline_rounded),
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+            decoration: BoxDecoration(
+              color: medication.active
+                  ? scheme.primaryContainer
+                  : scheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              l10n.medicationActiveLabel(medication),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: medication.active
+                    ? scheme.onPrimaryContainer
+                    : scheme.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
           if (onTaken != null) ...[
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: logging ? null : onTaken,
-              icon: logging
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.check_rounded),
-              label: Text(l10n.medLogTaken),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonalIcon(
+                onPressed: logging ? null : onTaken,
+                icon: logging
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: scheme.onSecondaryContainer,
+                        ),
+                      )
+                    : const Icon(Icons.check_rounded),
+                label: Text(l10n.medLogTaken),
+              ),
             ),
           ],
         ],
@@ -443,6 +499,7 @@ class _AddMedicationSheetState extends ConsumerState<_AddMedicationSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Padding(
       padding: EdgeInsets.only(
         left: 20,
@@ -457,27 +514,14 @@ class _AddMedicationSheetState extends ConsumerState<_AddMedicationSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                l10n.medAdd,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+              AppSheetHeader(title: l10n.medAdd),
               const SizedBox(height: 18),
               TextFormField(
                 controller: _nameController,
-                decoration: InputDecoration(labelText: l10n.medName),
+                decoration: InputDecoration(
+                  labelText: l10n.medName,
+                  prefixIcon: const Icon(Icons.medication_outlined),
+                ),
                 validator: (value) => (value == null || value.trim().isEmpty)
                     ? l10n.medNameRequired
                     : null,
@@ -485,7 +529,10 @@ class _AddMedicationSheetState extends ConsumerState<_AddMedicationSheet> {
               const SizedBox(height: 14),
               TextFormField(
                 controller: _dosageController,
-                decoration: InputDecoration(labelText: l10n.medDosage),
+                decoration: InputDecoration(
+                  labelText: l10n.medDosage,
+                  prefixIcon: const Icon(Icons.straighten_rounded),
+                ),
                 validator: (value) => (value == null || value.trim().isEmpty)
                     ? l10n.medDosageRequired
                     : null,
@@ -493,7 +540,10 @@ class _AddMedicationSheetState extends ConsumerState<_AddMedicationSheet> {
               const SizedBox(height: 14),
               TextFormField(
                 controller: _frequencyController,
-                decoration: InputDecoration(labelText: l10n.medFrequency),
+                decoration: InputDecoration(
+                  labelText: l10n.medFrequency,
+                  prefixIcon: const Icon(Icons.repeat_rounded),
+                ),
                 validator: (value) => (value == null || value.trim().isEmpty)
                     ? l10n.medFrequencyRequired
                     : null,
@@ -503,31 +553,57 @@ class _AddMedicationSheetState extends ConsumerState<_AddMedicationSheet> {
                 controller: _instructionsController,
                 maxLines: 2,
                 maxLength: 500,
-                decoration: InputDecoration(labelText: l10n.medInstructions),
+                decoration: InputDecoration(
+                  labelText: l10n.medInstructions,
+                  alignLabelWithHint: true,
+                ),
               ),
               const SizedBox(height: 6),
               AppCard(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(6),
                 child: Column(
                   children: [
                     ListTile(
                       dense: true,
-                      leading: const Icon(Icons.event_available_outlined),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                      leading: AppIconBadge(
+                        icon: Icons.event_available_outlined,
+                        color: scheme.primary,
+                        size: 36,
+                        iconSize: 18,
+                        radius: 11,
+                      ),
                       title: Text(l10n.medStartDate),
-                      subtitle: Text(formatDate(_startDate)),
+                      subtitle: Text(
+                        formatDate(_startDate),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       trailing: TextButton(
                         onPressed: _saving ? null : _pickStart,
                         child: Text(l10n.apptChangeDateTime),
                       ),
                     ),
+                    const Divider(height: 1),
                     ListTile(
                       dense: true,
-                      leading: const Icon(Icons.event_busy_outlined),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                      leading: AppIconBadge(
+                        icon: Icons.event_busy_outlined,
+                        color: scheme.onSurfaceVariant,
+                        size: 36,
+                        iconSize: 18,
+                        radius: 11,
+                      ),
                       title: Text(l10n.medEndDate),
                       subtitle: Text(
                         _endDate == null
                             ? l10n.commonOptional
                             : formatDate(_endDate!),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       trailing: _endDate == null
                           ? TextButton(
@@ -545,8 +621,12 @@ class _AddMedicationSheetState extends ConsumerState<_AddMedicationSheet> {
                 ),
               ),
               if (_error != null) ...[
-                const SizedBox(height: 10),
-                Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+                const SizedBox(height: 12),
+                AppNotice(
+                  icon: Icons.error_outline_rounded,
+                  message: _error!,
+                  color: scheme.error,
+                ),
               ],
               const SizedBox(height: 16),
               FilledButton(

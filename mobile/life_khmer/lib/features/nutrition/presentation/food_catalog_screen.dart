@@ -31,6 +31,7 @@ class _FoodCatalogScreenState extends ConsumerState<FoodCatalogScreen> {
   }
 
   void _onSearchChanged(String value) {
+    setState(() {});
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), () {
       if (mounted) setState(() => _query = value.trim());
@@ -40,7 +41,6 @@ class _FoodCatalogScreenState extends ConsumerState<FoodCatalogScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final result = ref.watch(foodSearchProvider(_query));
 
     return Scaffold(
@@ -48,36 +48,17 @@ class _FoodCatalogScreenState extends ConsumerState<FoodCatalogScreen> {
         top: false,
         child: Column(
           children: [
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.nutritionCatalog,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.nutritionCatalogSubtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+            AppPageHeader(
+              title: l10n.nutritionCatalog,
+              subtitle: l10n.nutritionCatalogSubtitle,
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: TextField(
                 controller: _searchController,
                 textInputAction: TextInputAction.search,
                 onChanged: _onSearchChanged,
                 decoration: InputDecoration(
-                  labelText: l10n.nutritionSearchLabel,
                   hintText: l10n.nutritionSearchPlaceholder,
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _searchController.text.isEmpty
@@ -115,37 +96,15 @@ class _FoodCatalogScreenState extends ConsumerState<FoodCatalogScreen> {
                       await ref.read(foodSearchProvider(_query).future);
                     },
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 36),
                       children: [
                         if (foodsResult.fromCache) ...[
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            margin: const EdgeInsets.only(bottom: 12),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.secondaryContainer
-                                  .withValues(alpha: 0.7),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.offline_pin_outlined,
-                                  color: theme.colorScheme.onSecondaryContainer,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    l10n.nutritionOfflineCache,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: theme
-                                          .colorScheme
-                                          .onSecondaryContainer,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                          AppNotice(
+                            icon: Icons.offline_pin_outlined,
+                            message: l10n.nutritionOfflineCache,
+                            color: Theme.of(context).colorScheme.secondary,
                           ),
+                          const SizedBox(height: 12),
                         ],
                         ...foodsResult.foods.map(
                           (food) => Padding(
@@ -175,6 +134,7 @@ class _FoodCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final displayName = localizedFoodName(
       context,
       name: food.name,
@@ -182,13 +142,13 @@ class _FoodCard extends StatelessWidget {
     );
     return AppCard(
       onTap: () => context.push('/nutrition/foods/${food.id}'),
+      padding: const EdgeInsets.all(12),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           FoodImage(
             foodName: food.name,
-            width: 76,
-            height: 76,
+            width: 80,
+            height: 80,
             borderRadius: 16,
           ),
           const SizedBox(width: 14),
@@ -196,42 +156,78 @@ class _FoodCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        displayName,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: theme.colorScheme.outline,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
                 Text(
-                  '${food.caloriesPer100g.toStringAsFixed(0)} ${l10n.commonKcal} ${l10n.nutritionPer100g}',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w700,
+                  displayName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    height: 1.25,
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  '${l10n.dashProtein} ${food.proteinPer100g.toStringAsFixed(1)} ${l10n.commonGrams} • '
-                  '${l10n.dashCarbs} ${food.carbohydratesPer100g.toStringAsFixed(1)} ${l10n.commonGrams} • '
-                  '${l10n.dashFat} ${food.fatPer100g.toStringAsFixed(1)} ${l10n.commonGrams}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${food.caloriesPer100g.toStringAsFixed(0)} ${l10n.commonKcal}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        l10n.nutritionPer100g,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 3,
+                  children: [
+                    Text(
+                      '${l10n.dashProtein} ${food.proteinPer100g.toStringAsFixed(1)} ${l10n.commonGrams}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      '${l10n.dashCarbs} ${food.carbohydratesPer100g.toStringAsFixed(1)} ${l10n.commonGrams}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      '${l10n.dashFat} ${food.fatPer100g.toStringAsFixed(1)} ${l10n.commonGrams}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 6),
+          Icon(Icons.chevron_right_rounded, color: scheme.outline, size: 22),
         ],
       ),
     );

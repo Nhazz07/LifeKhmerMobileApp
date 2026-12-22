@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/l10n/domain_labels.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/formatters.dart';
@@ -57,6 +58,8 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final measurements = ref.watch(healthMeasurementsProvider);
     return Scaffold(
       body: SafeArea(
@@ -101,7 +104,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                     trailing: IconButton.filled(
                       tooltip: l10n.healthAddMeasurement,
                       onPressed: () => context.push('/health/add'),
-                      icon: const Icon(Icons.add),
+                      icon: const Icon(Icons.add_rounded),
                     ),
                   ),
                   Padding(
@@ -111,7 +114,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                       children: [
                         if (latestByType.isNotEmpty) ...[
                           SectionHeader(title: l10n.healthLatest),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
                           GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -120,7 +123,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                                   crossAxisCount: 2,
                                   mainAxisSpacing: 12,
                                   crossAxisSpacing: 12,
-                                  childAspectRatio: 1.7,
+                                  childAspectRatio: 1.4,
                                 ),
                             itemCount: latestByType.length,
                             itemBuilder: (context, index) {
@@ -130,6 +133,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                           ),
                           const SizedBox(height: 20),
                           AppCard(
+                            padding: const EdgeInsets.all(16),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -138,37 +142,60 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                                     Expanded(
                                       child: Text(
                                         l10n.healthTrend,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium
+                                        style: theme.textTheme.titleMedium
                                             ?.copyWith(
-                                              fontWeight: FontWeight.w700,
+                                              fontWeight: FontWeight.w800,
                                             ),
                                       ),
                                     ),
                                     if (availableTypes.length > 1)
-                                      DropdownButton<MeasurementType>(
-                                        value: selectedType,
-                                        underline: const SizedBox.shrink(),
-                                        items: availableTypes
-                                            .map(
-                                              (type) => DropdownMenuItem(
-                                                value: type,
-                                                child: Text(
-                                                  l10n.measurementTypeName(
-                                                    type,
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: scheme.surfaceContainer,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        child: DropdownButton<MeasurementType>(
+                                          value: selectedType,
+                                          isDense: true,
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          style: theme.textTheme.labelMedium
+                                              ?.copyWith(
+                                                color: scheme.onSurface,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                          icon: Icon(
+                                            Icons.expand_more_rounded,
+                                            size: 20,
+                                            color: scheme.onSurfaceVariant,
+                                          ),
+                                          underline: const SizedBox.shrink(),
+                                          items: availableTypes
+                                              .map(
+                                                (type) => DropdownMenuItem(
+                                                  value: type,
+                                                  child: Text(
+                                                    l10n.measurementTypeName(
+                                                      type,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                            )
-                                            .toList(),
-                                        onChanged: (value) => setState(
-                                          () => _selectedType = value,
+                                              )
+                                              .toList(),
+                                          onChanged: (value) => setState(
+                                            () => _selectedType = value,
+                                          ),
                                         ),
                                       ),
                                   ],
                                 ),
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 16),
                                 _TrendChart(
                                   measurements: items
                                       .where(
@@ -180,32 +207,26 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                               ],
                             ),
                           ),
-                        ] else ...[
-                          const SizedBox(height: 8),
-                          AppCard(
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.monitor_heart_outlined,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(child: Text(l10n.healthHistoryEmpty)),
-                              ],
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 20),
+                          const SizedBox(height: 20),
+                        ] else
+                          const SizedBox(height: 4),
                         SectionHeader(title: l10n.healthHistory),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         if (items.isEmpty)
-                          EmptyState(
-                            icon: Icons.monitor_heart_outlined,
-                            title: l10n.healthHistoryEmpty,
-                            message: l10n.healthTrendSubtitle,
+                          AppCard(
+                            padding: EdgeInsets.zero,
+                            child: EmptyState(
+                              icon: Icons.monitor_heart_outlined,
+                              title: l10n.healthHistoryEmpty,
+                              message: l10n.healthTrendSubtitle,
+                            ),
                           )
                         else
                           AppCard(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 4,
+                            ),
                             child: Column(
                               children: [
                                 for (var i = 0; i < items.length; i++) ...[
@@ -215,7 +236,7 @@ class _HealthScreenState extends ConsumerState<HealthScreen> {
                                         _deleteMeasurement(items[i]),
                                   ),
                                   if (i != items.length - 1)
-                                    const Divider(height: 20),
+                                    const Divider(height: 1),
                                 ],
                               ],
                             ),
@@ -242,32 +263,37 @@ class _LatestMeasurementCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final color = _colorForType(item.type, scheme);
     final value =
         item.type == MeasurementType.bloodPressure &&
             item.secondaryValue != null
         ? '${item.value.toStringAsFixed(0)}/${item.secondaryValue!.toStringAsFixed(0)} ${item.unit}'
         : '${item.value.toStringAsFixed(1)} ${item.unit}';
     return AppCard(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Row(
             children: [
-              Icon(
-                _iconForType(item.type),
-                size: 18,
-                color: theme.colorScheme.primary,
+              AppIconBadge(
+                icon: _iconForType(item.type),
+                color: color,
+                size: 28,
+                iconSize: 15,
+                radius: 9,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 7),
               Expanded(
                 child: Text(
                   l10n.measurementTypeName(item.type),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -282,13 +308,13 @@ class _LatestMeasurementCard extends StatelessWidget {
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 1),
           Text(
             formatDate(item.recordedAt),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+              color: scheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -307,69 +333,77 @@ class _MeasurementRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final value =
         item.type == MeasurementType.bloodPressure &&
             item.secondaryValue != null
         ? '${item.value.toStringAsFixed(0)}/${item.secondaryValue!.toStringAsFixed(0)} ${item.unit}'
         : '${item.value.toStringAsFixed(1)} ${item.unit}';
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(9),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppIconBadge(
+            icon: _iconForType(item.type),
+            color: _colorForType(item.type, scheme),
+            size: 40,
+            iconSize: 20,
+            radius: 12,
           ),
-          child: Icon(
-            _iconForType(item.type),
-            size: 20,
-            color: theme.colorScheme.primary,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.measurementTypeName(item.type),
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.measurementTypeName(item.type),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    value,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                    const SizedBox(width: 8),
+                    Text(
+                      value,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 3),
-              Text(
-                '${l10n.healthRecordedAt}: ${formatDateTime(item.recordedAt)}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                  ],
                 ),
-              ),
-              if (item.notes != null && item.notes!.trim().isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(item.notes!, style: theme.textTheme.bodySmall),
+                const SizedBox(height: 3),
+                Text(
+                  '${l10n.healthRecordedAt}: ${formatDateTime(item.recordedAt)}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                if (item.notes != null && item.notes!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(item.notes!, style: theme.textTheme.bodySmall),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
-        IconButton(
-          tooltip: l10n.commonDelete,
-          onPressed: onDelete,
-          icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
-        ),
-      ],
+          const SizedBox(width: 4),
+          SizedBox(
+            width: 34,
+            height: 34,
+            child: IconButton(
+              tooltip: l10n.commonDelete,
+              onPressed: onDelete,
+              padding: EdgeInsets.zero,
+              iconSize: 19,
+              style: IconButton.styleFrom(foregroundColor: scheme.error),
+              icon: const Icon(Icons.delete_outline_rounded),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -384,6 +418,7 @@ class _TrendChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     if (measurements.isEmpty || type == null) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
@@ -391,7 +426,7 @@ class _TrendChart extends StatelessWidget {
           child: Text(
             l10n.healthNoChartData,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+              color: scheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -420,7 +455,7 @@ class _TrendChart extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 220,
+      height: 210,
       child: LineChart(
         LineChartData(
           minY: minY < 0 ? 0 : minY,
@@ -429,13 +464,29 @@ class _TrendChart extends StatelessWidget {
             LineChartBarData(
               spots: spots,
               isCurved: true,
-              color: theme.colorScheme.primary,
+              color: scheme.primary,
               barWidth: 3,
               isStrokeCapRound: true,
-              dotData: const FlDotData(show: true),
+              dotData: FlDotData(
+                show: true,
+                getDotPainter: (spot, percent, bar, index) =>
+                    FlDotCirclePainter(
+                      radius: 3.5,
+                      color: scheme.surface,
+                      strokeWidth: 2.5,
+                      strokeColor: scheme.primary,
+                    ),
+              ),
               belowBarData: BarAreaData(
                 show: true,
-                color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    scheme.primary.withValues(alpha: 0.22),
+                    scheme.primary.withValues(alpha: 0.01),
+                  ],
+                ),
               ),
             ),
           ],
@@ -449,10 +500,12 @@ class _TrendChart extends StatelessWidget {
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                reservedSize: 42,
+                reservedSize: 40,
                 getTitlesWidget: (value, meta) => Text(
                   value.toStringAsFixed(0),
-                  style: theme.textTheme.bodySmall,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -472,7 +525,9 @@ class _TrendChart extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
                       DateFormat('M/d').format(recent[index].recordedAt),
-                      style: theme.textTheme.bodySmall,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   );
                 },
@@ -483,7 +538,7 @@ class _TrendChart extends StatelessWidget {
             show: true,
             drawVerticalLine: false,
             getDrawingHorizontalLine: (value) => FlLine(
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+              color: scheme.outlineVariant.withValues(alpha: 0.5),
               strokeWidth: 1,
             ),
           ),
@@ -501,4 +556,13 @@ IconData _iconForType(MeasurementType type) => switch (type) {
   MeasurementType.heartRate => Icons.monitor_heart_outlined,
   MeasurementType.temperature => Icons.thermostat_outlined,
   MeasurementType.other => Icons.straighten_rounded,
+};
+
+Color _colorForType(MeasurementType type, ColorScheme scheme) => switch (type) {
+  MeasurementType.weight => scheme.primary,
+  MeasurementType.height => AppColors.blue,
+  MeasurementType.bloodPressure => AppColors.coral,
+  MeasurementType.heartRate => AppColors.rose,
+  MeasurementType.temperature => AppColors.amber,
+  MeasurementType.other => AppColors.violet,
 };

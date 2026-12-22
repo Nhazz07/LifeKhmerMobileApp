@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/l10n/domain_labels.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/api_failure.dart';
@@ -180,6 +181,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final result = _result;
     final busy = _analyzing || _confirming;
     final portion =
@@ -213,19 +215,37 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 children: [
                   if (_imageBytes == null) ...[
                     AppCard(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 26,
+                      ),
                       child: Column(
                         children: [
-                          Icon(
-                            Icons.document_scanner_outlined,
-                            size: 64,
-                            color: theme.colorScheme.primary,
+                          Container(
+                            width: 84,
+                            height: 84,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  scheme.primary.withValues(alpha: 0.16),
+                                  scheme.primary.withValues(alpha: 0.04),
+                                ],
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.document_scanner_outlined,
+                              size: 38,
+                              color: scheme.primary,
+                            ),
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 16),
                           Text(
                             l10n.scanChooseImage,
                             style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -233,7 +253,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                             l10n.scanSubtitle,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -257,9 +277,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     ),
                   ] else ...[
                     AppCard(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(8),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                         child: Image.memory(
                           _imageBytes!,
                           height: 220,
@@ -271,30 +291,32 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     const SizedBox(height: 14),
                     if (result == null) ...[
                       if (_error != null) ...[
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.errorContainer,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Text(
-                            _error!,
-                            style: TextStyle(
-                              color: theme.colorScheme.onErrorContainer,
-                            ),
-                          ),
+                        AppNotice(
+                          icon: Icons.error_outline_rounded,
+                          message: _error!,
+                          color: scheme.error,
                         ),
                         const SizedBox(height: 12),
                       ],
                       if (_analyzing)
                         AppCard(
+                          padding: const EdgeInsets.all(20),
                           child: Column(
                             children: [
-                              const CircularProgressIndicator(),
+                              const SizedBox(
+                                width: 30,
+                                height: 30,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3,
+                                ),
+                              ),
                               const SizedBox(height: 12),
                               Text(
                                 l10n.scanAnalyzing,
                                 textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ],
                           ),
@@ -318,6 +340,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   if (result != null) ...[
                     const SizedBox(height: 16),
                     AppCard(
+                      padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -331,70 +354,166 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                                   ),
                                 ),
                               ),
-                              Chip(
-                                label: Text(
-                                  '${(result.confidence * 100).clamp(0, 100).toStringAsFixed(0)}%',
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 5,
                                 ),
-                                avatar: const Icon(
-                                  Icons.verified_outlined,
-                                  size: 16,
+                                decoration: BoxDecoration(
+                                  color: scheme.primary.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.verified_outlined,
+                                      size: 15,
+                                      color: scheme.primary,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '${(result.confidence * 100).clamp(0, 100).toStringAsFixed(0)}%',
+                                      style: theme.textTheme.labelMedium
+                                          ?.copyWith(
+                                            color: scheme.primary,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
                           Text(
                             result.detectedFoodName,
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w800,
+                              height: 1.2,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             '${l10n.scanConfidence}: ${(result.confidence * 100).clamp(0, 100).toStringAsFixed(0)}%',
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
-                          const Divider(height: 26),
+                          const Divider(height: 28),
                           Text(
                             l10n.scanEstimatedNutrition,
                             style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: scheme.primaryContainer.withValues(
+                                alpha: 0.5,
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              children: [
+                                const AppIconBadge(
+                                  icon: Icons.local_fire_department_rounded,
+                                  color: AppColors.amber,
+                                  size: 38,
+                                  iconSize: 20,
+                                  radius: 12,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    l10n.nutritionCalories,
+                                    style: theme.textTheme.labelMedium
+                                        ?.copyWith(
+                                          color: scheme.onSurfaceVariant,
+                                        ),
+                                  ),
+                                ),
+                                Text(
+                                  '${(result.estimatedCalories * scale).toStringAsFixed(0)} ${l10n.commonKcal}',
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 10),
-                          _EstimateRow(
-                            label: l10n.nutritionCalories,
-                            value:
-                                '${(result.estimatedCalories * scale).toStringAsFixed(0)} ${l10n.commonKcal}',
-                          ),
-                          _EstimateRow(
-                            label: l10n.dashProtein,
-                            value:
-                                '${(result.estimatedProtein * scale).toStringAsFixed(1)} ${l10n.commonGrams}',
-                          ),
-                          _EstimateRow(
-                            label: l10n.dashCarbs,
-                            value:
-                                '${(result.estimatedCarbohydrates * scale).toStringAsFixed(1)} ${l10n.commonGrams}',
-                          ),
-                          _EstimateRow(
-                            label: l10n.nutritionSugar,
-                            value:
-                                '${(result.estimatedSugar * scale).toStringAsFixed(1)} ${l10n.commonGrams}',
-                          ),
-                          _EstimateRow(
-                            label: l10n.dashFat,
-                            value:
-                                '${(result.estimatedFat * scale).toStringAsFixed(1)} ${l10n.commonGrams}',
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _NutrientTile(
+                                  label: l10n.dashProtein,
+                                  value:
+                                      '${(result.estimatedProtein * scale).toStringAsFixed(1)} ${l10n.commonGrams}',
+                                  color: scheme.primary,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _NutrientTile(
+                                  label: l10n.dashCarbs,
+                                  value:
+                                      '${(result.estimatedCarbohydrates * scale).toStringAsFixed(1)} ${l10n.commonGrams}',
+                                  color: AppColors.amber,
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 10),
-                          Text(
-                            l10n.scanDisclaimer,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              fontStyle: FontStyle.italic,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _NutrientTile(
+                                  label: l10n.nutritionSugar,
+                                  value:
+                                      '${(result.estimatedSugar * scale).toStringAsFixed(1)} ${l10n.commonGrams}',
+                                  color: AppColors.violet,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _NutrientTile(
+                                  label: l10n.dashFat,
+                                  value:
+                                      '${(result.estimatedFat * scale).toStringAsFixed(1)} ${l10n.commonGrams}',
+                                  color: AppColors.coral,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainer,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  Icons.info_outline_rounded,
+                                  size: 16,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    l10n.scanDisclaimer,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -405,7 +524,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                       initialValue: _mealType,
                       decoration: InputDecoration(
                         labelText: l10n.scanSelectMealType,
-                        prefixIcon: const Icon(Icons.schedule_rounded),
+                        prefixIcon: const Icon(Icons.restaurant_menu_rounded),
                       ),
                       items: MealType.values
                           .map(
@@ -458,9 +577,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 8),
-                      Text(
-                        _error!,
-                        style: TextStyle(color: theme.colorScheme.error),
+                      AppNotice(
+                        icon: Icons.error_outline_rounded,
+                        message: _error!,
+                        color: scheme.error,
                       ),
                     ],
                     const SizedBox(height: 8),
@@ -477,11 +597,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                           : Text(l10n.scanSaveMeal),
                     ),
                   ],
-                  if (_imageBytes != null &&
-                      result == null &&
-                      _error != null) ...[
-                    const SizedBox(height: 8),
-                  ],
                 ],
               ),
             ),
@@ -492,31 +607,60 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 }
 
-class _EstimateRow extends StatelessWidget {
-  const _EstimateRow({required this.label, required this.value});
+class _NutrientTile extends StatelessWidget {
+  const _NutrientTile({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final String value;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
+    final scheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Text(
-              label,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+          Row(
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
-            ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
           ),
-          Text(
-            value,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
