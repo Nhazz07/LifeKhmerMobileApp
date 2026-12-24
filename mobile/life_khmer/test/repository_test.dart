@@ -10,6 +10,9 @@ import 'package:life_khmer/features/dashboard/data/dashboard_repository.dart';
 import 'package:life_khmer/features/nutrition/data/nutrition_repository.dart';
 import 'package:life_khmer/features/nutrition/domain/nutrition_models.dart';
 import 'package:life_khmer/features/scan/data/food_analysis_repository.dart';
+import 'package:life_khmer/features/family/data/family_repository.dart';
+import 'package:life_khmer/features/health/data/health_repository.dart';
+import 'package:life_khmer/features/health/domain/health_measurement.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_support.dart';
@@ -263,6 +266,74 @@ void main() {
         );
       },
     );
+
+    test('logs custom food and reads daily sugar limit from summary', () async {
+      final env = await createEnv((options) {
+        final path = options.uri.path;
+        if (path.endsWith('/nutrition/meals/custom')) {
+          expect(options.method, 'POST');
+          expect(options.data, {
+            'foodName': 'Rice',
+            'mealType': 'LUNCH',
+            'portionGrams': 100.0,
+            'consumedAt': '2026-12-18T12:30:00',
+            'calories': 0.0,
+            'protein': 0.0,
+            'carbohydrates': 0.0,
+            'fat': 0.0,
+            'sugar': 7.0,
+            'fiber': 0.0,
+            'notes': 'Lunch rice',
+          });
+          return apiOk({
+            'id': 'meal-custom-1',
+            'mealType': 'LUNCH',
+            'foodName': 'Rice',
+            'portionGrams': 100,
+            'calories': 0,
+            'protein': 0,
+            'carbohydrates': 0,
+            'fat': 0,
+            'sugar': 7,
+            'fiber': 0,
+            'consumedAt': '2026-12-18T12:30:00',
+            'notes': 'Lunch rice',
+          }, status: 201);
+        }
+        if (path.endsWith('/nutrition/summary')) {
+          expect(options.queryParameters['date'], '2026-12-18');
+          return apiOk({
+            'date': '2026-12-18',
+            'calories': 1200,
+            'protein': 50,
+            'carbohydrates': 150,
+            'fat': 40,
+            'sugar': 27,
+            'fiber': 12,
+            'dailySugarLimitG': 30,
+          });
+        }
+        return apiError('unexpected', status: 404);
+      });
+      final repo = NutritionRepository(env.client, env.database);
+
+      final meal = await repo.createCustomMeal(
+        foodName: ' Rice ',
+        mealType: MealType.lunch,
+        sugar: 7,
+        consumedAt: DateTime(2026, 12, 18, 12, 30),
+        notes: 'Lunch rice',
+      );
+      expect(meal.id, 'meal-custom-1');
+      expect(meal.foodName, 'Rice');
+      expect(meal.sugar, 7);
+
+      final summary = await repo.getDailySummary(DateTime(2026, 12, 18));
+      expect(summary.dailySugarLimitG, 30);
+      expect(summary.sugar, 27);
+      expect(summary.sugarRemaining, 3);
+      expect(summary.isSugarOverLimit, isFalse);
+    });
   });
 
   group('DashboardRepository', () {
@@ -424,6 +495,17 @@ void main() {
             'estimatedSugar': 8,
             'estimatedFat': 14,
             'suggestedPortionGrams': 300,
+            'vitamins': [
+              {
+                'name': 'Vitamin A',
+                'amount': '120',
+                'unit': 'µg',
+                'dailyValuePercent': 13,
+              },
+              {'name': 'Iron', 'amount': '2', 'unit': 'mg'},
+            ],
+            'recommendation': 'LIMIT',
+            'recommendationReason': 'High in sugar and should be eaten less often.',
             'isEstimate': true,
             'disclaimer': 'Estimated values',
             'createdAt': '2026-12-18T12:00:00',
@@ -464,6 +546,12 @@ void main() {
       expect(analysis.id, 'analysis-1');
       expect(analysis.estimatedCalories, 520);
       expect(analysis.estimatedSugar, 8);
+      expect(analysis.vitamins, hasLength(2));
+      expect(analysis.vitamins.first.name, 'Vitamin A');
+      expect(analysis.vitamins.first.amountLabel, '120 µg');
+      expect(analysis.vitamins.first.dailyValuePercent, 13);
+      expect(analysis.recommendation, 'LIMIT');
+      expect(analysis.recommendationReason, contains('sugar'));
 
       final meal = await repo.confirm(
         analysisId: analysis.id,
@@ -475,6 +563,132 @@ void main() {
       );
       expect(meal.id, 'meal-1');
       expect(meal.foodName, 'Chicken rice');
+    });
+  });
+
+  group('FamilyRepository', () {
+    test('lists, creates and updates family members', () async {
+      final env = await createEnv((options) {
+        final path = options.uri.path;
+        if (path.endsWith('/family-members') && options.method == 'GET') {
+          return apiOk([
+            {
+              'id': 'fm1',
+              'fullName': 'Mother',
+              'relationship': 'Parent',
+              'dateOfBirth': '1965-04-10',
+              'gender': 'FEMALE',
+              'dailySugarLimitG': 25,
+            },
+          ]);
+        }
+        if (path.endsWith('/family-members') && options.method == 'POST') {
+          expect(options.data, {
+            'fullName': 'Father',
+            'relationship': 'Parent',
+            'dateOfBirth': '1960-01-01',
+            'gender': 'MALE',
+            'dailySugarLimitG': 30.0,
+          });
+          return apiOk({
+            'id': 'fm2',
+            'fullName': 'Father',
+            'relationship': 'Parent',
+            'dateOfBirth': '1960-01-01',
+            'gender': 'MALE',
+            'dailySugarLimitG': 30,
+          }, status: 201);
+        }
+        if (path.endsWith('/family-members/fm2') && options.method == 'PUT') {
+          expect(options.data['dailySugarLimitG'], 20.0);
+          return apiOk({
+            'id': 'fm2',
+            'fullName': 'Father',
+            'relationship': 'Parent',
+            'dailySugarLimitG': 20,
+          });
+        }
+        if (path.endsWith('/family-members/fm2') && options.method == 'DELETE') {
+          return noContent();
+        }
+        return apiError('unexpected ${options.method} ${options.uri}', status: 404);
+      });
+      final repo = FamilyRepository(env.client);
+
+      final list = await repo.list();
+      expect(list.single.fullName, 'Mother');
+      expect(list.single.dailySugarLimitG, 25);
+
+      final created = await repo.create(
+        fullName: 'Father',
+        relationship: 'Parent',
+        dateOfBirth: '1960-01-01',
+        gender: 'MALE',
+        dailySugarLimitG: 30,
+      );
+      expect(created.id, 'fm2');
+
+      final updated = await repo.update(
+        id: 'fm2',
+        fullName: 'Father',
+        relationship: 'Parent',
+        dailySugarLimitG: 20,
+      );
+      expect(updated.dailySugarLimitG, 20);
+
+      await repo.delete('fm2');
+    });
+  });
+
+  group('HealthRepository family measurements', () {
+    test('creates and lists measurements for a family member', () async {
+      final env = await createEnv((options) {
+        final path = options.uri.path;
+        if (path.endsWith('/health/measurements') && options.method == 'POST') {
+          expect(options.data['familyMemberId'], 'fm1');
+          return apiOk({
+            'id': 'm1',
+            'familyMemberId': 'fm1',
+            'measurementType': 'WEIGHT',
+            'value': 56.5,
+            'unit': 'kg',
+            'recordedAt': '2026-12-18T08:00:00',
+          }, status: 201);
+        }
+        if (path.endsWith('/health/measurements') && options.method == 'GET') {
+          expect(options.queryParameters['familyMemberId'], 'fm1');
+          return apiOk({
+            'content': [
+              {
+                'id': 'm1',
+                'familyMemberId': 'fm1',
+                'measurementType': 'WEIGHT',
+                'value': 56.5,
+                'unit': 'kg',
+                'recordedAt': '2026-12-18T08:00:00',
+              },
+            ],
+            'number': 0,
+            'size': 100,
+            'totalElements': 1,
+            'totalPages': 1,
+            'last': true,
+          });
+        }
+        return apiError('unexpected', status: 404);
+      });
+      final repo = HealthRepository(env.client);
+
+      final created = await repo.create(
+        type: MeasurementType.weight,
+        value: 56.5,
+        recordedAt: DateTime(2026, 12, 18, 8),
+        familyMemberId: 'fm1',
+      );
+      expect(created.value, 56.5);
+
+      final list = await repo.list(familyMemberId: 'fm1');
+      expect(list, hasLength(1));
     });
   });
 }

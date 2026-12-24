@@ -2065,6 +2065,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Analyze Food'**
   String get scanAnalyze;
+
+  /// No description provided for @nutritionAddFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Food'**
+  String get nutritionAddFood;
+
+  /// No description provided for @nutritionAddFoodSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log any food and its sugar'**
+  String get nutritionAddFoodSubtitle;
+
+  /// No description provided for @nutritionLogFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Your Food'**
+  String get nutritionLogFoodTitle;
+
+  /// No description provided for @nutritionFoodName.
+  ///
+  /// In en, this message translates to:
+  /// **'Food name'**
+  String get nutritionFoodName;
+
+  /// No description provided for @nutritionFoodNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a food name'**
+  String get nutritionFoodNameRequired;
+
+  /// No description provided for @nutritionSugarGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Sugar (g)'**
+  String get nutritionSugarGrams;
+
+  /// No description provided for @nutritionSugarInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter sugar grams (0 or more)'**
+  String get nutritionSugarInvalid;
+
+  /// No description provided for @nutritionMoreNutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'More nutrition (optional)'**
+  String get nutritionMoreNutrition;
+
+  /// No description provided for @nutritionPortionGramsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Portion (g)'**
+  String get nutritionPortionGramsOptional;
+
+  /// No description provided for @nutritionCaloriesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories (kcal)'**
+  String get nutritionCaloriesOptional;
+
+  /// No description provided for @nutritionProteinOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Protein (g)'**
+  String get nutritionProteinOptional;
+
+  /// No description provided for @nutritionCarbsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Carbohydrates (g)'**
+  String get nutritionCarbsOptional;
+
+  /// No description provided for @nutritionFatOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat (g)'**
+  String get nutritionFatOptional;
+
+  /// No description provided for @nutritionFiberOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Fiber (g)'**
+  String get nutritionFiberOptional;
+
+  /// No description provided for @nutritionCustomMealSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Food added to your diary.'**
+  String get nutritionCustomMealSaved;
+
+  /// No description provided for @nutritionDailySugar.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Sugar'**
+  String get nutritionDailySugar;
+
+  /// No description provided for @nutritionSugarConsumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumed'**
+  String get nutritionSugarConsumed;
+
+  /// No description provided for @nutritionSugarLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit'**
+  String get nutritionSugarLimit;
+
+  /// No description provided for @nutritionSugarRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get nutritionSugarRemaining;
+
+  /// No description provided for @nutritionSugarOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over limit'**
+  String get nutritionSugarOver;
+
+  /// No description provided for @nutritionEditSugarLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit daily sugar limit'**
+  String get nutritionEditSugarLimit;
+
+  /// No description provided for @nutritionSugarLimitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily sugar limit (g)'**
+  String get nutritionSugarLimitLabel;
+
+  /// No description provided for @nutritionSugarLimitInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a sugar limit greater than 0'**
+  String get nutritionSugarLimitInvalid;
+
+  /// No description provided for @nutritionSugarLimitSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily sugar limit updated.'**
+  String get nutritionSugarLimitSaved;
+
+  /// No description provided for @profileDailySugarLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Sugar Limit (g)'**
+  String get profileDailySugarLimit;
+
+  /// No description provided for @profileInvalidSugarLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid sugar limit'**
+  String get profileInvalidSugarLimit;
+
+  /// No description provided for @scanAddManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Or add food manually'**
+  String get scanAddManually;
+
+  /// No description provided for @scanVitaminsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamins & Minerals'**
+  String get scanVitaminsTitle;
+
+  /// No description provided for @scanNoVitamins.
+  ///
+  /// In en, this message translates to:
+  /// **'No detailed vitamin data was returned.'**
+  String get scanNoVitamins;
+
+  /// No description provided for @scanRecommendationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Health Guidance'**
+  String get scanRecommendationTitle;
+
+  /// No description provided for @scanRecommendationGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good choice'**
+  String get scanRecommendationGood;
+
+  /// No description provided for @scanRecommendationModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Eat in moderation'**
+  String get scanRecommendationModerate;
+
+  /// No description provided for @scanRecommendationLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit / eat less'**
+  String get scanRecommendationLimit;
+
+  /// No description provided for @profileFamilyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Members'**
+  String get profileFamilyTitle;
+
+  /// No description provided for @profileFamilySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add family members and track their health'**
+  String get profileFamilySubtitle;
+
+  /// No description provided for @familyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Members'**
+  String get familyTitle;
+
+  /// No description provided for @familySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage and track your family\'s health'**
+  String get familySubtitle;
+
+  /// No description provided for @familyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Family Member'**
+  String get familyAdd;
+
+  /// No description provided for @familyEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Family Member'**
+  String get familyEdit;
+
+  /// No description provided for @familyMemberDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Family Member Health'**
+  String get familyMemberDetails;
+
+  /// No description provided for @familyNoMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No family members added yet.'**
+  String get familyNoMembers;
+
+  /// No description provided for @familyNoMembersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a family member to start tracking their health measurements.'**
+  String get familyNoMembersBody;
+
+  /// No description provided for @familyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get familyName;
+
+  /// No description provided for @familyNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name is required'**
+  String get familyNameRequired;
+
+  /// No description provided for @familyRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship'**
+  String get familyRelationship;
+
+  /// No description provided for @familyRelationshipHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Spouse, Child, Parent'**
+  String get familyRelationshipHint;
+
+  /// No description provided for @familyRelationshipRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship is required'**
+  String get familyRelationshipRequired;
+
+  /// No description provided for @familyDobOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Birth (optional)'**
+  String get familyDobOptional;
+
+  /// No description provided for @familyGenderOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender (optional)'**
+  String get familyGenderOptional;
+
+  /// No description provided for @familySugarLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Sugar Limit (g)'**
+  String get familySugarLimit;
+
+  /// No description provided for @familySugarLimitInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid sugar limit'**
+  String get familySugarLimitInvalid;
+
+  /// No description provided for @familySaveSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member saved.'**
+  String get familySaveSuccess;
+
+  /// No description provided for @familyUpdateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member updated.'**
+  String get familyUpdateSuccess;
+
+  /// No description provided for @familyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove family member?'**
+  String get familyDeleteTitle;
+
+  /// No description provided for @familyDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove the member and their health measurements.'**
+  String get familyDeleteConfirm;
+
+  /// No description provided for @familyDeleteSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Family member removed.'**
+  String get familyDeleteSuccess;
+
+  /// No description provided for @familyLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Health'**
+  String get familyLatest;
+
+  /// No description provided for @familyHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Health History'**
+  String get familyHistory;
+
+  /// No description provided for @familyNoMeasurements.
+  ///
+  /// In en, this message translates to:
+  /// **'No health measurements recorded yet.'**
+  String get familyNoMeasurements;
+
+  /// No description provided for @familyAddMeasurement.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Measurement'**
+  String get familyAddMeasurement;
+
+  /// No description provided for @familyRecordingForMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording measurement for a family member.'**
+  String get familyRecordingForMember;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'AI rate limit reached. Free OpenRouter models allow about 20 requests per minute and 50 per day. Please wait and try again.'**
+  String get errorRateLimited;
 }
 
 class _AppLocalizationsDelegate

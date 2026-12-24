@@ -8,6 +8,7 @@ import java.util.UUID;
 
 public record MeasurementResponse(
         UUID id,
+        UUID familyMemberId,
         MeasurementType measurementType,
         BigDecimal value,
         BigDecimal secondaryValue,

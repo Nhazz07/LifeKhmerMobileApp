@@ -39,7 +39,7 @@ The mobile client talks to the Spring Boot API at `/api/v1/` using local JWT aut
 | Nutrition diary | `GET nutrition/meals` | Protected | Day diary query (`from`/`to` date, pagination). |
 | Nutrition diary | `DELETE nutrition/meals/{id}` | Protected | Delete meal action. |
 | Nutrition summary | `GET nutrition/summary` | Protected | Daily nutrient totals for selected date (`date=YYYY-MM-DD`); daily only. |
-| AI food analysis | `POST food-analysis/analyze` | Protected | Multipart image upload (`image`); requires backend `OPENROUTER_API_KEY` (or `AI_API_KEY`); returns estimate fields including `estimatedSugar` and disclaimer. |
+| AI food analysis | `POST food-analysis/analyze` | Protected | Multipart image upload (`image`); requires backend `OPENROUTER_API_KEY` using free-only `openrouter/free`; returns estimate fields including `estimatedSugar` and disclaimer. |
 | AI food analysis | `POST food-analysis/{id}/confirm` | Protected | Confirm estimate into a meal (`mealType`, `portionGrams`, optional `customFoodName`, `consumedAt`, `notes`). |
 | Medications | `POST medications`, `GET medications`, `DELETE medications/{id}` | Protected | Create schedule, list all, and delete. (`GET medications/active` exists and has a repository helper but is not wired to a screen; the dashboard's active list comes from `/dashboard/summary`.) |
 | Medication logs | `POST medications/logs`, `GET medications/logs` | Protected | Record taken log (`medicationId`, `scheduledTime`, `takenAt`, `status: TAKEN`) and list logs. |

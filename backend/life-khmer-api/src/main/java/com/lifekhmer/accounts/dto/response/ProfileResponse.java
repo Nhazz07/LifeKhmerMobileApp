@@ -12,6 +12,7 @@ public record ProfileResponse(
         String gender,
         BigDecimal heightCm,
         BigDecimal weightKg,
+        BigDecimal dailySugarLimitG,
         String preferredLanguage,
         String profileImageKey,
         String status,

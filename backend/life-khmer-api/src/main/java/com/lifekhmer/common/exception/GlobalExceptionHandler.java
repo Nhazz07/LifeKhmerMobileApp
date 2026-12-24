@@ -90,6 +90,12 @@ public class GlobalExceptionHandler {
         return response(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage(), request, null);
     }
 
+    @ExceptionHandler(RateLimitException.class)
+    public ResponseEntity<ApiErrorResponse> rateLimited(RateLimitException exception,
+                                                        HttpServletRequest request) {
+        return response(HttpStatus.TOO_MANY_REQUESTS, exception.getMessage(), request, null);
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiErrorResponse> unreadable(HttpMessageNotReadableException exception,
                                                        HttpServletRequest request) {

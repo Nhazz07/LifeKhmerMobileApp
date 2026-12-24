@@ -11,6 +11,7 @@ public class HealthMeasurementMapper {
     public MeasurementResponse response(HealthMeasurement measurement) {
         return new MeasurementResponse(
                 measurement.getId(),
+                measurement.getFamilyMember() == null ? null : measurement.getFamilyMember().getId(),
                 measurement.getMeasurementType(),
                 measurement.getValue(),
                 measurement.getSecondaryValue(),

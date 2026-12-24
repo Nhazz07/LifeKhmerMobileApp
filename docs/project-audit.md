@@ -81,7 +81,7 @@ Flyway migrations `V1`–`V11` create identity/accounts/refresh tokens, health m
 | Health measurements | Complete CRUD | Add/list/delete + charts (no edit/detail) | Complete | API/repository tests; no edit UI |
 | Food catalog/search/detail | Public reads complete (`nameKm` added) | Complete + offline cache + Khmer names/images | Complete + seed | Cache/search/detail tests |
 | Nutrition diary + daily summary | Complete CRUD + daily summary | Create/list/delete + summary (no meal edit) | Complete | API/repository tests |
-| AI food scanner | Complete analyze/get/list/confirm (includes sugar estimate) | Capture, analyze, confirm; no history UI | Complete | Multipart/confirm tests; requires `OPENROUTER_API_KEY` (or `AI_API_KEY`) |
+| AI food scanner | Complete analyze/get/list/confirm (includes sugar estimate) | Capture, analyze, confirm; no history UI | Complete | Multipart/confirm tests; requires `OPENROUTER_API_KEY` (free-only `openrouter/free`) |
 | Medications + adherence logs | Complete CRUD/active/logs | Create/list/delete/log taken/logs | Complete | Repository/API tests; no reminder notification |
 | Appointments | Complete CRUD/upcoming/cancel | Create/list/cancel | Complete | Repository/API tests |
 | Symptoms | Complete CRUD | Add/list/delete | Complete | Repository/API tests |
@@ -89,7 +89,7 @@ Flyway migrations `V1`–`V11` create identity/accounts/refresh tokens, health m
 | Offline caching | N/A | Drift public foods + per-user dashboard | Local SQLite | Cache fallback tests |
 | Notification scheduling | Not implemented | Not implemented | N/A | Out of scope |
 | Firebase auth/FCM | Intentionally absent | Intentionally absent | N/A | Out of scope |
-| Family sharing | Not implemented | Not implemented | N/A | Out of scope |
+| Managed family health profiles | CRUD + per-member measurements complete | Add/edit/delete members, view/record measurements | `V14` | Integration tested |
 
 ## Open gaps / recommended follow-up
 

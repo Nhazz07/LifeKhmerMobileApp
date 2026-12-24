@@ -89,6 +89,9 @@ public class DashboardServiceImpl implements DashboardService {
         User user = getCurrentUser(userId);
 
         DashboardOverviewResponse.NutritionTodaySummary nutritionToday = buildNutritionToday(userId);
+        BigDecimal dailySugarLimit = user.getDailySugarLimitG() == null
+                ? BigDecimal.valueOf(30)
+                : user.getDailySugarLimitG();
         NutritionSummaryResponse dailyNutrition = new NutritionSummaryResponse(
                 nutritionToday.date(),
                 nutritionToday.calories(),
@@ -96,7 +99,8 @@ public class DashboardServiceImpl implements DashboardService {
                 nutritionToday.carbohydrates(),
                 nutritionToday.fat(),
                 nutritionToday.sugar(),
-                nutritionToday.fiber()
+                nutritionToday.fiber(),
+                dailySugarLimit
         );
 
         Map<String, MeasurementResponse> latestMeasurements = new LinkedHashMap<>();

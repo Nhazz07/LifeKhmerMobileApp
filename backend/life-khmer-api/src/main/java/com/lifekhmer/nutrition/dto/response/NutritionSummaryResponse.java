@@ -10,6 +10,7 @@ public record NutritionSummaryResponse(
         BigDecimal carbohydrates,
         BigDecimal fat,
         BigDecimal sugar,
-        BigDecimal fiber
+        BigDecimal fiber,
+        BigDecimal dailySugarLimitG
 ) {
 }

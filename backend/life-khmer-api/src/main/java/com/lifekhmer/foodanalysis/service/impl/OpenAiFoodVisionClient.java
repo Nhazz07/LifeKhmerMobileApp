@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.lifekhmer.common.exception.RateLimitException;
 import com.lifekhmer.common.exception.ServiceUnavailableException;
 import com.lifekhmer.foodanalysis.service.FoodVisionClient;
 import org.slf4j.Logger;
@@ -13,7 +14,6 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -24,9 +24,8 @@ import java.util.Base64;
 @Service
 public class OpenAiFoodVisionClient implements FoodVisionClient {
     private static final Logger log = LoggerFactory.getLogger(OpenAiFoodVisionClient.class);
-    private static final BigDecimal MAX_CONFIDENCE = BigDecimal.valueOf(100);
-    private static final BigDecimal DEFAULT_PORTION_GRAMS = BigDecimal.valueOf(250);
-
+    static final String DEFAULT_FREE_MODEL = "openrouter/free";
+    private static final String DEFAULT_BASE_URL = "https://openrouter.ai/api/v1";
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
 
@@ -34,7 +33,7 @@ public class OpenAiFoodVisionClient implements FoodVisionClient {
     private String apiKey;
     @Value("${app.openai.base-url:https://openrouter.ai/api/v1}")
     private String baseUrl;
-    @Value("${app.openai.model:openai/gpt-4o-mini}")
+    @Value("${app.openai.model:openrouter/free}")
     private String model;
     @Value("${app.openai.http-referer:}")
     private String httpReferer;
@@ -64,7 +63,8 @@ public class OpenAiFoodVisionClient implements FoodVisionClient {
         String dataUrl = "data:" + contentType + ";base64,"
                 + Base64.getEncoder().encodeToString(content);
         ObjectNode payload = objectMapper.createObjectNode();
-        payload.put("model", model == null || model.isBlank() ? "openai/gpt-4o-mini" : model.trim());
+        String resolvedModel = resolveModel();
+        payload.put("model", resolvedModel);
         payload.put("temperature", 0.2);
 
         ObjectNode responseFormat = payload.putObject("response_format");
@@ -83,12 +83,19 @@ public class OpenAiFoodVisionClient implements FoodVisionClient {
         ObjectNode textPart = userContent.addObject();
         textPart.put("type", "text");
         textPart.put("text",
-                "Identify the dish in this photo. Return JSON with fields: "
+                "Identify the dish in this photo and estimate its nutrition. Return JSON with fields: "
                         + "detectedFoodName (string), confidence (number 0-100), "
                         + "calories (kcal for the suggested portion), protein (g), "
                         + "carbohydrates (g), sugar (g, total sugars), fat (g), "
-                        + "suggestedPortionGrams (number). "
-                        + "Use non-negative numbers and estimate the whole visible serving.");
+                        + "suggestedPortionGrams (number), "
+                        + "vitamins (array of objects with name, amount, unit, dailyValuePercent; "
+                        + "include the main vitamins and minerals such as Vitamin A, Vitamin C, B vitamins, "
+                        + "iron, calcium, potassium, and sodium when relevant; dailyValuePercent is a number 0-500), "
+                        + "recommendation (one of GOOD, MODERATE, LIMIT; use LIMIT when high in sugar, sodium, "
+                        + "saturated fat, or generally advised not to eat in large amounts), "
+                        + "recommendationReason (short plain-language explanation, maximum 40 words). "
+                        + "Use non-negative numbers and estimate the whole visible serving. "
+                        + "If the image is unclear, make your best conservative estimate and explain the uncertainty.");
         ObjectNode imagePart = userContent.addObject();
         imagePart.put("type", "image_url");
         ObjectNode imageUrl = imagePart.putObject("image_url");
@@ -117,8 +124,15 @@ public class OpenAiFoodVisionClient implements FoodVisionClient {
 
         try {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 429) {
+                log.warn("OpenRouter rate limit reached for model {}", resolvedModel);
+                throw new RateLimitException(
+                        "OpenRouter free-model rate limit reached. Free models allow about 20 requests per minute "
+                                + "and 50 requests per day. Please wait and try again later.");
+            }
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                log.warn("OpenAI vision request failed with status {}", response.statusCode());
+                log.warn("OpenRouter vision request failed with status {} for model {}",
+                        response.statusCode(), resolvedModel);
                 throw new ServiceUnavailableException("AI food analysis service is temporarily unavailable");
             }
             JsonNode root = objectMapper.readTree(response.body());
@@ -137,128 +151,28 @@ public class OpenAiFoodVisionClient implements FoodVisionClient {
     }
 
     FoodVisionResult parseVisionResult(String content) {
-        if (content == null || content.isBlank()) {
-            throw new ServiceUnavailableException("AI food analysis returned an empty response");
+        return FoodVisionResponseParser.parse(objectMapper, content);
+    }
+
+    String resolveModel() {
+        String configured = model == null ? "" : model.trim();
+        if (configured.isEmpty()) {
+            return DEFAULT_FREE_MODEL;
         }
-        String json = stripCodeFences(content.trim());
-        try {
-            JsonNode root = objectMapper.readTree(json);
-            String detectedFoodName = firstText(root, "detectedFoodName", "foodName", "name");
-            if (detectedFoodName == null || detectedFoodName.isBlank()) {
-                throw new ServiceUnavailableException("AI food analysis did not identify a food");
-            }
-
-            BigDecimal calories = requiredDecimal(root, "calories", "estimatedCalories");
-            BigDecimal protein = requiredDecimal(root, "protein", "estimatedProtein");
-            BigDecimal carbohydrates = requiredDecimal(root, "carbohydrates", "carbs", "estimatedCarbohydrates");
-            BigDecimal sugar = requiredDecimal(root, "sugar", "sugars", "estimatedSugar");
-            BigDecimal fat = requiredDecimal(root, "fat", "estimatedFat");
-
-            BigDecimal confidence = optionalDecimal(root, "confidence");
-            if (confidence == null) {
-                confidence = BigDecimal.ZERO;
-            }
-            if (confidence.compareTo(BigDecimal.ZERO) >= 0 && confidence.compareTo(BigDecimal.ONE) <= 0) {
-                confidence = confidence.multiply(MAX_CONFIDENCE);
-            }
-            confidence = confidence.max(BigDecimal.ZERO).min(MAX_CONFIDENCE)
-                    .setScale(2, RoundingMode.HALF_UP);
-
-            BigDecimal portion = optionalDecimal(root, "suggestedPortionGrams", "portionGrams");
-            if (portion == null || portion.compareTo(BigDecimal.ZERO) <= 0) {
-                portion = DEFAULT_PORTION_GRAMS;
-            }
-
-            return new FoodVisionResult(
-                    detectedFoodName.trim(),
-                    confidence,
-                    nonNegative(calories, "calories"),
-                    nonNegative(protein, "protein"),
-                    nonNegative(carbohydrates, "carbohydrates"),
-                    nonNegative(sugar, "sugar"),
-                    nonNegative(fat, "fat"),
-                    portion.setScale(2, RoundingMode.HALF_UP),
-                    json
-            );
-        } catch (ServiceUnavailableException exception) {
-            throw exception;
-        } catch (IOException | RuntimeException exception) {
-            throw new ServiceUnavailableException("AI food analysis returned an invalid response");
+        if (!configured.equals(DEFAULT_FREE_MODEL) && !configured.endsWith(":free")) {
+            log.warn("Configured OpenRouter model '{}' is not a free model; using {}", configured, DEFAULT_FREE_MODEL);
+            return DEFAULT_FREE_MODEL;
         }
+        return configured;
     }
 
     private String chatCompletionsUrl() {
         String base = baseUrl == null || baseUrl.isBlank()
-                ? "https://openrouter.ai/api/v1"
+                ? DEFAULT_BASE_URL
                 : baseUrl.trim();
         while (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);
         }
         return base + "/chat/completions";
-    }
-
-    private BigDecimal requiredDecimal(JsonNode root, String... names) {
-        BigDecimal value = optionalDecimal(root, names);
-        if (value == null) {
-            throw new ServiceUnavailableException("AI food analysis returned incomplete nutrition data");
-        }
-        return value;
-    }
-
-    private BigDecimal optionalDecimal(JsonNode root, String... names) {
-        for (String name : names) {
-            JsonNode node = root.get(name);
-            if (node != null && !node.isNull() && !node.isMissingNode()) {
-                try {
-                    if (node.isNumber()) {
-                        return node.decimalValue();
-                    }
-                    String text = node.asText("").trim();
-                    if (!text.isEmpty()) {
-                        return new BigDecimal(text);
-                    }
-                } catch (NumberFormatException ignored) {
-                    throw new ServiceUnavailableException("AI food analysis returned invalid numbers");
-                }
-            }
-        }
-        return null;
-    }
-
-    private String firstText(JsonNode root, String... names) {
-        for (String name : names) {
-            JsonNode node = root.get(name);
-            if (node != null && !node.isNull() && !node.asText("").isBlank()) {
-                return node.asText();
-            }
-        }
-        return null;
-    }
-
-    private BigDecimal nonNegative(BigDecimal value, String field) {
-        if (value.compareTo(BigDecimal.ZERO) < 0) {
-            throw new ServiceUnavailableException("AI food analysis returned a negative " + field + " value");
-        }
-        return value;
-    }
-
-    private String stripCodeFences(String text) {
-        String cleaned = text;
-        if (cleaned.startsWith("```")) {
-            int firstNewline = cleaned.indexOf('\n');
-            if (firstNewline >= 0) {
-                cleaned = cleaned.substring(firstNewline + 1);
-            }
-            int closingFence = cleaned.lastIndexOf("```");
-            if (closingFence >= 0) {
-                cleaned = cleaned.substring(0, closingFence);
-            }
-        }
-        int start = cleaned.indexOf('{');
-        int end = cleaned.lastIndexOf('}');
-        if (start >= 0 && end > start) {
-            cleaned = cleaned.substring(start, end + 1);
-        }
-        return cleaned.trim();
     }
 }

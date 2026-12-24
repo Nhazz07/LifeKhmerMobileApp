@@ -13,7 +13,7 @@ public interface HealthMeasurementService {
 
     MeasurementResponse get(UUID id);
 
-    Page<MeasurementResponse> list(MeasurementType type, LocalDate from, LocalDate to, int page, int size);
+    Page<MeasurementResponse> list(MeasurementType type, LocalDate from, LocalDate to, UUID familyMemberId, int page, int size);
 
     MeasurementResponse update(UUID id, MeasurementRequest request);
 

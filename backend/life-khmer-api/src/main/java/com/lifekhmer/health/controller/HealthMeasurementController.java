@@ -44,12 +44,13 @@ public class HealthMeasurementController {
             @RequestParam(required = false) MeasurementType type,
             @RequestParam(required = false) LocalDate from,
             @RequestParam(required = false) LocalDate to,
+            @RequestParam(required = false) UUID familyMemberId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return new ApiResponse<>(
                 true,
                 "Measurements retrieved",
-                service.list(type, from, to, page, size)
+                service.list(type, from, to, familyMemberId, page, size)
         );
     }
 

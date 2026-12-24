@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public record MeasurementRequest(
         @NotNull
@@ -33,6 +34,8 @@ public record MeasurementRequest(
         LocalDateTime recordedAt,
 
         @Size(max = 1000)
-        String notes
+        String notes,
+
+        UUID familyMemberId
 ) {
 }

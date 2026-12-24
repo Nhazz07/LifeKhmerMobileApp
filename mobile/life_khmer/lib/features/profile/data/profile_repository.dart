@@ -23,6 +23,7 @@ class ProfileRepository {
     String? gender,
     double? heightCm,
     double? weightKg,
+    double? dailySugarLimitG,
   }) async {
     final data = await _api.put('accounts/me', {
       'fullName': fullName.trim(),
@@ -31,6 +32,7 @@ class ProfileRepository {
       if (gender != null && gender.trim().isNotEmpty) 'gender': gender.trim(),
       'heightCm': ?heightCm,
       'weightKg': ?weightKg,
+      'dailySugarLimitG': ?dailySugarLimitG,
       'preferredLanguage': preferredLanguage,
     });
     final updated = AppUser.fromJson(_asMap(data));

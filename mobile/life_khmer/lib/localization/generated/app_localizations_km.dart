@@ -1022,4 +1022,194 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get scanAnalyze => 'វិភាគម្ហូប';
+
+  @override
+  String get nutritionAddFood => 'បន្ថែមអាហារ';
+
+  @override
+  String get nutritionAddFoodSubtitle => 'កត់ត្រាអាហារណាមួយ និងបរិមាណស្ករ';
+
+  @override
+  String get nutritionLogFoodTitle => 'បន្ថែមអាហាររបស់អ្នក';
+
+  @override
+  String get nutritionFoodName => 'ឈ្មោះអាហារ';
+
+  @override
+  String get nutritionFoodNameRequired => 'សូមបញ្ចូលឈ្មោះអាហារ';
+
+  @override
+  String get nutritionSugarGrams => 'ស្ករ (ក្រាម)';
+
+  @override
+  String get nutritionSugarInvalid => 'បញ្ចូលបរិមាណស្ករ (០ ឬច្រើនជាង)';
+
+  @override
+  String get nutritionMoreNutrition => 'សារធាតុចិញ្ចឹមផ្សេងទៀត (ជម្រើស)';
+
+  @override
+  String get nutritionPortionGramsOptional => 'បរិមាណ (ក្រាម)';
+
+  @override
+  String get nutritionCaloriesOptional => 'កាឡូរី (kcal)';
+
+  @override
+  String get nutritionProteinOptional => 'ប្រូតេអ៊ីន (ក្រាម)';
+
+  @override
+  String get nutritionCarbsOptional => 'កាបូអ៊ីដ្រាត (ក្រាម)';
+
+  @override
+  String get nutritionFatOptional => 'ខ្លាញ់ (ក្រាម)';
+
+  @override
+  String get nutritionFiberOptional => 'សរសៃអាហារ (ក្រាម)';
+
+  @override
+  String get nutritionCustomMealSaved => 'បានបន្ថែមអាហារទៅកំណត់ត្រារបស់អ្នក។';
+
+  @override
+  String get nutritionDailySugar => 'ស្ករប្រចាំថ្ងៃ';
+
+  @override
+  String get nutritionSugarConsumed => 'បានញ៉ាំ';
+
+  @override
+  String get nutritionSugarLimit => 'កំណត់ប្រចាំថ្ងៃ';
+
+  @override
+  String get nutritionSugarRemaining => 'នៅសល់';
+
+  @override
+  String get nutritionSugarOver => 'លើសកំណត់';
+
+  @override
+  String get nutritionEditSugarLimit => 'កែកំណត់ស្ករប្រចាំថ្ងៃ';
+
+  @override
+  String get nutritionSugarLimitLabel => 'កំណត់ស្ករប្រចាំថ្ងៃ (ក្រាម)';
+
+  @override
+  String get nutritionSugarLimitInvalid => 'បញ្ចូលកំណត់ស្ករច្រើនជាង ០';
+
+  @override
+  String get nutritionSugarLimitSaved => 'បានកែកំណត់ស្ករប្រចាំថ្ងៃ។';
+
+  @override
+  String get profileDailySugarLimit => 'កំណត់ស្ករប្រចាំថ្ងៃ (ក្រាម)';
+
+  @override
+  String get profileInvalidSugarLimit => 'បញ្ចូលកំណត់ស្ករដែលត្រឹមត្រូវ';
+
+  @override
+  String get scanAddManually => 'ឬបន្ថែមអាហារដោយដៃ';
+
+  @override
+  String get scanVitaminsTitle => 'វីតាមីន និងសារធាតុរ៉ែ';
+
+  @override
+  String get scanNoVitamins => 'មិនមានព័ត៌មានលម្អិតអំពីវីតាមីនទេ។';
+
+  @override
+  String get scanRecommendationTitle => 'ការណែនាំសុខភាពពី AI';
+
+  @override
+  String get scanRecommendationGood => 'ជម្រើសល្អ';
+
+  @override
+  String get scanRecommendationModerate => 'ញ៉ាំក្នុងបរិមាណសមរម្យ';
+
+  @override
+  String get scanRecommendationLimit => 'កម្រិត / ញ៉ាំតិច';
+
+  @override
+  String get profileFamilyTitle => 'សមាជិកគ្រួសារ';
+
+  @override
+  String get profileFamilySubtitle => 'បន្ថែមសមាជិកគ្រួសារ និងតាមដានសុខភាព';
+
+  @override
+  String get familyTitle => 'សមាជិកគ្រួសារ';
+
+  @override
+  String get familySubtitle => 'គ្រប់គ្រង និងតាមដានសុខភាពគ្រួសាររបស់អ្នក';
+
+  @override
+  String get familyAdd => 'បន្ថែមសមាជិកគ្រួសារ';
+
+  @override
+  String get familyEdit => 'កែសមាជិកគ្រួសារ';
+
+  @override
+  String get familyMemberDetails => 'សុខភាពសមាជិកគ្រួសារ';
+
+  @override
+  String get familyNoMembers => 'មិនទាន់មានសមាជិកគ្រួសារនៅឡើយទេ។';
+
+  @override
+  String get familyNoMembersBody =>
+      'បន្ថែមសមាជិកគ្រួសារ ដើម្បីចាប់ផ្តើមតាមដានរង្វាស់សុខភាពរបស់ពួកគេ។';
+
+  @override
+  String get familyName => 'ឈ្មោះពេញ';
+
+  @override
+  String get familyNameRequired => 'សូមបញ្ចូលឈ្មោះពេញ';
+
+  @override
+  String get familyRelationship => 'ទំនាក់ទំនង';
+
+  @override
+  String get familyRelationshipHint => 'ឧទាហរណ៍៖ ប្តី/ប្រពន្ធ កូន ឪពុកម្តាយ';
+
+  @override
+  String get familyRelationshipRequired => 'សូមបញ្ចូលទំនាក់ទំនង';
+
+  @override
+  String get familyDobOptional => 'ថ្ងៃខែឆ្នាំកំណើត (ជម្រើស)';
+
+  @override
+  String get familyGenderOptional => 'ភេទ (ជម្រើស)';
+
+  @override
+  String get familySugarLimit => 'កំណត់ស្ករប្រចាំថ្ងៃ (ក្រាម)';
+
+  @override
+  String get familySugarLimitInvalid => 'បញ្ចូលកំណត់ស្ករដែលត្រឹមត្រូវ';
+
+  @override
+  String get familySaveSuccess => 'បានរក្សាទុកសមាជិកគ្រួសារ។';
+
+  @override
+  String get familyUpdateSuccess => 'បានកែប្រែសមាជិកគ្រួសារ។';
+
+  @override
+  String get familyDeleteTitle => 'ដកសមាជិកគ្រួសារ?';
+
+  @override
+  String get familyDeleteConfirm =>
+      'នេះនឹងដកសមាជិក និងរង្វាស់សុខភាពរបស់ពួកគេចេញ។';
+
+  @override
+  String get familyDeleteSuccess => 'បានដកសមាជិកគ្រួសារ។';
+
+  @override
+  String get familyLatest => 'សុខភាពចុងក្រោយ';
+
+  @override
+  String get familyHistory => 'ប្រវត្តិសុខភាព';
+
+  @override
+  String get familyNoMeasurements => 'មិនទាន់មានរង្វាស់សុខភាពបានកត់ត្រាទេ។';
+
+  @override
+  String get familyAddMeasurement => 'បន្ថែមរង្វាស់';
+
+  @override
+  String get familyRecordingForMember =>
+      'កំពុងកត់ត្រារង្វាស់សម្រាប់សមាជិកគ្រួសារ។';
+
+  @override
+  String get errorRateLimited =>
+      'កំណត់អត្រាប្រើប្រាស់ AI ត្រូវបានឈានដល់។ ម៉ូដែល OpenRouter ឥតគិតថ្លៃអនុញ្ញាតប្រហែល 20 សំណើក្នុងមួយនាទី និង 50 សំណើក្នុងមួយថ្ងៃ។ សូមរង់ចាំ ហើយព្យាយាមម្តងទៀត។';
 }

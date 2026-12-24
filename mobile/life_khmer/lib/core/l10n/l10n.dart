@@ -19,6 +19,7 @@ extension ApiFailureL10n on AppLocalizations {
       ApiFailureKind.notFound => errorNotFound,
       ApiFailureKind.validation => errorValidation,
       ApiFailureKind.conflict => errorConflict,
+      ApiFailureKind.rateLimited => errorRateLimited,
       ApiFailureKind.unavailable => errorUnavailable,
       ApiFailureKind.server => errorServer,
       ApiFailureKind.unknown => errorUnknown,

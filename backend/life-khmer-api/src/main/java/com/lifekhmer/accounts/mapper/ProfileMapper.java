@@ -16,6 +16,7 @@ public class ProfileMapper {
                 user.getGender(),
                 user.getHeightCm(),
                 user.getWeightKg(),
+                user.getDailySugarLimitG(),
                 user.getPreferredLanguage(),
                 user.getProfileImageKey(),
                 user.getStatus(),
@@ -30,6 +31,9 @@ public class ProfileMapper {
         user.setGender(request.gender());
         user.setHeightCm(request.heightCm());
         user.setWeightKg(request.weightKg());
+        if (request.dailySugarLimitG() != null) {
+            user.setDailySugarLimitG(request.dailySugarLimitG());
+        }
         user.setPreferredLanguage(request.preferredLanguage().trim());
     }
 }

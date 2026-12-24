@@ -1,5 +1,6 @@
 package com.lifekhmer.nutrition.service;
 
+import com.lifekhmer.nutrition.dto.request.CustomMealRequest;
 import com.lifekhmer.nutrition.dto.request.FoodRequest;
 import com.lifekhmer.nutrition.dto.request.MealRequest;
 import com.lifekhmer.nutrition.dto.response.FoodResponse;
@@ -19,6 +20,8 @@ public interface NutritionService {
     FoodResponse getFood(UUID id);
 
     MealResponse createMeal(MealRequest request);
+
+    MealResponse createCustomMeal(CustomMealRequest request);
 
     MealResponse updateMeal(UUID id, MealRequest request);
 

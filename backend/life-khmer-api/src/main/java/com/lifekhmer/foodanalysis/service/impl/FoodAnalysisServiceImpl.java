@@ -1,5 +1,7 @@
 package com.lifekhmer.foodanalysis.service.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lifekhmer.accounts.entity.User;
 import com.lifekhmer.accounts.repository.UserRepository;
 import com.lifekhmer.common.exception.BadRequestException;
@@ -58,6 +60,7 @@ public class FoodAnalysisServiceImpl implements FoodAnalysisService {
     private final CurrentUserService currentUserService;
     private final ImageStorage imageStorage;
     private final FoodVisionClient foodVisionClient;
+    private final ObjectMapper objectMapper;
 
     @Value("${app.upload.max-image-size-bytes:5242880}")
     private long maxImageSizeBytes = 5_242_880L;
@@ -90,6 +93,12 @@ public class FoodAnalysisServiceImpl implements FoodAnalysisService {
                 ? DEFAULT_PORTION_GRAMS
                 : visionResult.suggestedPortionGrams());
         analysis.setRawAiResponse(visionResult.rawResponse());
+        analysis.setVitaminsJson(serializeVitamins(visionResult.vitamins()));
+        String recommendation = visionResult.recommendation();
+        analysis.setRecommendation(recommendation == null || recommendation.isBlank()
+                ? "MODERATE"
+                : recommendation);
+        analysis.setRecommendationReason(visionResult.recommendationReason());
 
         FoodAnalysis saved = foodAnalysisRepository.save(analysis);
         return mapAnalysis(saved);
@@ -198,6 +207,35 @@ public class FoodAnalysisServiceImpl implements FoodAnalysisService {
                 savedMeal.getConsumedAt(),
                 savedMeal.getNotes()
         );
+    }
+
+
+    private String serializeVitamins(java.util.List<com.lifekhmer.foodanalysis.service.FoodVisionClient.VitaminEstimate> vitamins) {
+        if (vitamins == null || vitamins.isEmpty()) {
+            return "[]";
+        }
+        try {
+            return objectMapper.writeValueAsString(vitamins);
+        } catch (Exception exception) {
+            log.warn("Unable to serialize vitamin analysis: {}", exception.getMessage());
+            return "[]";
+        }
+    }
+
+    private java.util.List<FoodAnalysisResponse.VitaminInfo> parseVitamins(String json) {
+        if (json == null || json.isBlank()) {
+            return java.util.List.of();
+        }
+        try {
+            return objectMapper.readValue(
+                    json,
+                    new TypeReference<java.util.List<FoodAnalysisResponse.VitaminInfo>>() {
+                    }
+            );
+        } catch (Exception exception) {
+            log.warn("Unable to parse stored vitamin analysis: {}", exception.getMessage());
+            return java.util.List.of();
+        }
     }
 
     private ImagePayload validateImage(MultipartFile file) {
@@ -325,6 +363,9 @@ public class FoodAnalysisServiceImpl implements FoodAnalysisService {
                 analysis.getEstimatedSugar(),
                 analysis.getEstimatedFat(),
                 analysis.getSuggestedPortionGrams(),
+                parseVitamins(analysis.getVitaminsJson()),
+                analysis.getRecommendation() == null ? "MODERATE" : analysis.getRecommendation(),
+                analysis.getRecommendationReason(),
                 true,
                 DISCLAIMER_TEXT,
                 analysis.getCreatedAt()

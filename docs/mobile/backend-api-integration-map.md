@@ -113,7 +113,7 @@ Symptom: `symptomName` required max 150, `severity` integer 1–10, `notes?` max
 
 ### AI food analysis
 
-Analyze accepts multipart `image` only; allowed content types JPEG/PNG/WebP. Max bytes configured by `UPLOAD_MAX_IMAGE_SIZE_BYTES` (default 5 MiB; unit used by service). Requires `OPENROUTER_API_KEY` (or `AI_API_KEY` fallback) on backend or returns `503`; defaults use OpenRouter's OpenAI-compatible endpoint and `openai/gpt-4o-mini`. Fields include `estimatedSugar` plus the other estimate values and `disclaimer`; the client must show estimates as guidance, not diagnosis. Confirm scales `estimatedSugar` with the portion and creates a meal owned by the current user. Cloudinary stores image URL best-effort; if unavailable `imageUrl` may be null.
+Analyze accepts multipart `image` only; allowed content types JPEG/PNG/WebP. Max bytes configured by `UPLOAD_MAX_IMAGE_SIZE_BYTES` (default 5 MiB; unit used by service). Requires `OPENROUTER_API_KEY` on backend or returns `503`; defaults use OpenRouter's OpenAI-compatible endpoint and the free-only model `openrouter/free` (override with `OPENROUTER_MODEL`; non-free model IDs are forced back to `openrouter/free`). OpenRouter `429` rate limits return `429` with a clear free-tier retry message. Fields include `estimatedSugar` plus the other estimate values and `disclaimer`; the client must show estimates as guidance, not diagnosis. Confirm scales `estimatedSugar` with the portion and creates a meal owned by the current user. Cloudinary stores image URL best-effort; if unavailable `imageUrl` may be null.
 
 ## Missing/not-yet-integrated capabilities
 
@@ -121,7 +121,7 @@ Analyze accepts multipart `image` only; allowed content types JPEG/PNG/WebP. Max
 |---|---|
 | Firebase Auth/social login | Not implemented; local JWT only. |
 | FCM/push notifications/device token registration | Not implemented; no local notification scheduling either. |
-| Family sharing/group permissions | Not implemented. |
+| Managed family members | `GET/POST /family-members`, `GET/PUT/DELETE /family-members/{id}`; per-member measurements via `health/measurements?familyMemberId=...`. No multi-account invitations. |
 | Weekly/monthly nutrition aggregate | Not implemented; daily summary only. |
 | Food category filtering | Not implemented in API responses (only free-text `query`). |
 | Profile image upload/delete | Not implemented; profile response has `profileImageKey` only. |

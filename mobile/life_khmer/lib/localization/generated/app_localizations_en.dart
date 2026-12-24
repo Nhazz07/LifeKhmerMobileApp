@@ -1017,4 +1017,195 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanAnalyze => 'Analyze Food';
+
+  @override
+  String get nutritionAddFood => 'Add Food';
+
+  @override
+  String get nutritionAddFoodSubtitle => 'Log any food and its sugar';
+
+  @override
+  String get nutritionLogFoodTitle => 'Add Your Food';
+
+  @override
+  String get nutritionFoodName => 'Food name';
+
+  @override
+  String get nutritionFoodNameRequired => 'Enter a food name';
+
+  @override
+  String get nutritionSugarGrams => 'Sugar (g)';
+
+  @override
+  String get nutritionSugarInvalid => 'Enter sugar grams (0 or more)';
+
+  @override
+  String get nutritionMoreNutrition => 'More nutrition (optional)';
+
+  @override
+  String get nutritionPortionGramsOptional => 'Portion (g)';
+
+  @override
+  String get nutritionCaloriesOptional => 'Calories (kcal)';
+
+  @override
+  String get nutritionProteinOptional => 'Protein (g)';
+
+  @override
+  String get nutritionCarbsOptional => 'Carbohydrates (g)';
+
+  @override
+  String get nutritionFatOptional => 'Fat (g)';
+
+  @override
+  String get nutritionFiberOptional => 'Fiber (g)';
+
+  @override
+  String get nutritionCustomMealSaved => 'Food added to your diary.';
+
+  @override
+  String get nutritionDailySugar => 'Daily Sugar';
+
+  @override
+  String get nutritionSugarConsumed => 'Consumed';
+
+  @override
+  String get nutritionSugarLimit => 'Daily limit';
+
+  @override
+  String get nutritionSugarRemaining => 'Remaining';
+
+  @override
+  String get nutritionSugarOver => 'Over limit';
+
+  @override
+  String get nutritionEditSugarLimit => 'Edit daily sugar limit';
+
+  @override
+  String get nutritionSugarLimitLabel => 'Daily sugar limit (g)';
+
+  @override
+  String get nutritionSugarLimitInvalid => 'Enter a sugar limit greater than 0';
+
+  @override
+  String get nutritionSugarLimitSaved => 'Daily sugar limit updated.';
+
+  @override
+  String get profileDailySugarLimit => 'Daily Sugar Limit (g)';
+
+  @override
+  String get profileInvalidSugarLimit => 'Enter a valid sugar limit';
+
+  @override
+  String get scanAddManually => 'Or add food manually';
+
+  @override
+  String get scanVitaminsTitle => 'Vitamins & Minerals';
+
+  @override
+  String get scanNoVitamins => 'No detailed vitamin data was returned.';
+
+  @override
+  String get scanRecommendationTitle => 'AI Health Guidance';
+
+  @override
+  String get scanRecommendationGood => 'Good choice';
+
+  @override
+  String get scanRecommendationModerate => 'Eat in moderation';
+
+  @override
+  String get scanRecommendationLimit => 'Limit / eat less';
+
+  @override
+  String get profileFamilyTitle => 'Family Members';
+
+  @override
+  String get profileFamilySubtitle =>
+      'Add family members and track their health';
+
+  @override
+  String get familyTitle => 'Family Members';
+
+  @override
+  String get familySubtitle => 'Manage and track your family\'s health';
+
+  @override
+  String get familyAdd => 'Add Family Member';
+
+  @override
+  String get familyEdit => 'Edit Family Member';
+
+  @override
+  String get familyMemberDetails => 'Family Member Health';
+
+  @override
+  String get familyNoMembers => 'No family members added yet.';
+
+  @override
+  String get familyNoMembersBody =>
+      'Add a family member to start tracking their health measurements.';
+
+  @override
+  String get familyName => 'Full Name';
+
+  @override
+  String get familyNameRequired => 'Full name is required';
+
+  @override
+  String get familyRelationship => 'Relationship';
+
+  @override
+  String get familyRelationshipHint => 'e.g. Spouse, Child, Parent';
+
+  @override
+  String get familyRelationshipRequired => 'Relationship is required';
+
+  @override
+  String get familyDobOptional => 'Date of Birth (optional)';
+
+  @override
+  String get familyGenderOptional => 'Gender (optional)';
+
+  @override
+  String get familySugarLimit => 'Daily Sugar Limit (g)';
+
+  @override
+  String get familySugarLimitInvalid => 'Enter a valid sugar limit';
+
+  @override
+  String get familySaveSuccess => 'Family member saved.';
+
+  @override
+  String get familyUpdateSuccess => 'Family member updated.';
+
+  @override
+  String get familyDeleteTitle => 'Remove family member?';
+
+  @override
+  String get familyDeleteConfirm =>
+      'This will remove the member and their health measurements.';
+
+  @override
+  String get familyDeleteSuccess => 'Family member removed.';
+
+  @override
+  String get familyLatest => 'Latest Health';
+
+  @override
+  String get familyHistory => 'Health History';
+
+  @override
+  String get familyNoMeasurements => 'No health measurements recorded yet.';
+
+  @override
+  String get familyAddMeasurement => 'Add Measurement';
+
+  @override
+  String get familyRecordingForMember =>
+      'Recording measurement for a family member.';
+
+  @override
+  String get errorRateLimited =>
+      'AI rate limit reached. Free OpenRouter models allow about 20 requests per minute and 50 per day. Please wait and try again.';
 }

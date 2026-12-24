@@ -4,6 +4,7 @@ import com.lifekhmer.accounts.entity.User;
 import com.lifekhmer.accounts.repository.UserRepository;
 import com.lifekhmer.common.exception.DuplicateResourceException;
 import com.lifekhmer.common.exception.ResourceNotFoundException;
+import com.lifekhmer.nutrition.dto.request.CustomMealRequest;
 import com.lifekhmer.nutrition.dto.request.FoodRequest;
 import com.lifekhmer.nutrition.dto.request.MealRequest;
 import com.lifekhmer.nutrition.dto.response.FoodResponse;
@@ -96,6 +97,27 @@ public class NutritionServiceImpl implements NutritionService {
 
     @Override
     @Transactional
+    public MealResponse createCustomMeal(CustomMealRequest r) {
+        Meal m = new Meal();
+        m.setUser(user());
+        m.setFood(null);
+        m.setFoodName(r.foodName().trim());
+        m.setMealType(r.mealType());
+        m.setPortionGrams(r.portionGrams() == null ? BigDecimal.valueOf(100) : r.portionGrams());
+        m.setCalories(zeroIfNull(r.calories()));
+        m.setProtein(zeroIfNull(r.protein()));
+        m.setCarbohydrates(zeroIfNull(r.carbohydrates()));
+        m.setFat(zeroIfNull(r.fat()));
+        m.setSugar(zeroIfNull(r.sugar()));
+        m.setFiber(zeroIfNull(r.fiber()));
+        m.setConsumedAt(r.consumedAt() == null ? LocalDateTime.now() : r.consumedAt());
+        m.setNotes(r.notes());
+
+        return meal(meals.save(m));
+    }
+
+    @Override
+    @Transactional
     public MealResponse updateMeal(UUID id, MealRequest r) {
         Meal m = owned(id);
         apply(m, r);
@@ -139,6 +161,11 @@ public class NutritionServiceImpl implements NutritionService {
                         Pageable.unpaged())
                 .getContent();
 
+        BigDecimal sugarLimit = user().getDailySugarLimitG();
+        if (sugarLimit == null) {
+            sugarLimit = BigDecimal.valueOf(30);
+        }
+
         return new NutritionSummaryResponse(
                 d,
                 sum(list, Meal::getCalories),
@@ -146,7 +173,8 @@ public class NutritionServiceImpl implements NutritionService {
                 sum(list, Meal::getCarbohydrates),
                 sum(list, Meal::getFat),
                 sum(list, Meal::getSugar),
-                sum(list, Meal::getFiber)
+                sum(list, Meal::getFiber),
+                sugarLimit
         );
     }
 
@@ -219,5 +247,9 @@ public class NutritionServiceImpl implements NutritionService {
         return list.stream()
                 .map(f)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private BigDecimal zeroIfNull(BigDecimal value) {
+        return value == null ? BigDecimal.ZERO : value;
     }
 }

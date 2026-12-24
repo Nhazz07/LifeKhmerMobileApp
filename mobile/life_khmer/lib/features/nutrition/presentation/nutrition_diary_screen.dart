@@ -11,6 +11,7 @@ import '../../../core/widgets/app_widgets.dart';
 import '../../../core/widgets/food_image.dart';
 import '../../authentication/presentation/auth_controller.dart';
 import '../../dashboard/data/dashboard_repository.dart';
+import '../../profile/data/profile_repository.dart';
 import '../data/nutrition_repository.dart';
 import '../domain/nutrition_models.dart';
 import 'food_catalog_screen.dart';
@@ -90,6 +91,80 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
     }
   }
 
+  Future<void> _editSugarLimit(NutritionSummary summary) async {
+    final l10n = context.l10n;
+    final controller = TextEditingController(
+      text: summary.dailySugarLimitG.toStringAsFixed(0),
+    );
+    final value = await showDialog<double>(
+      context: context,
+      builder: (dialogContext) {
+        String? error;
+        return StatefulBuilder(
+          builder: (context, setState) => AlertDialog(
+            title: Text(l10n.nutritionEditSugarLimit),
+            content: TextField(
+              controller: controller,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.nutritionSugarLimitLabel,
+                errorText: error,
+                prefixIcon: const Icon(Icons.cake_outlined),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(l10n.commonCancel),
+              ),
+              FilledButton(
+                onPressed: () {
+                  final parsed = double.tryParse(
+                    controller.text.trim().replaceAll(',', '.'),
+                  );
+                  if (parsed == null || parsed <= 0 || parsed > 2000) {
+                    setState(() => error = l10n.nutritionSugarLimitInvalid);
+                    return;
+                  }
+                  Navigator.of(dialogContext).pop(parsed);
+                },
+                child: Text(l10n.commonSave),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    controller.dispose();
+    if (value == null || !mounted) return;
+    final user = ref.read(authControllerProvider).user;
+    if (user == null) return;
+    try {
+      final updated = await ref
+          .read(profileRepositoryProvider)
+          .updateProfile(
+            current: user,
+            fullName: user.fullName,
+            preferredLanguage: user.preferredLanguage,
+            dateOfBirth: user.dateOfBirth,
+            gender: user.gender,
+            heightCm: user.heightCm,
+            weightKg: user.weightKg,
+            dailySugarLimitG: value,
+          );
+      await ref.read(authControllerProvider.notifier).applyUpdatedUser(updated);
+      ref.invalidate(dailyNutritionSummaryProvider);
+      ref.invalidate(dashboardSummaryProvider);
+      ref.invalidate(profileProvider);
+      if (mounted) showAppSnackBar(context, l10n.nutritionSugarLimitSaved);
+    } catch (error) {
+      if (mounted) {
+        showAppSnackBar(context, l10n.messageFor(error), error: true);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -100,6 +175,11 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
     final isToday = isSameDay(_selectedDay, DateTime.now());
 
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push('/nutrition/add'),
+        icon: const Icon(Icons.add_rounded),
+        label: Text(l10n.nutritionAddFood),
+      ),
       body: SafeArea(
         top: false,
         child: RefreshIndicator(
@@ -112,7 +192,7 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
             ]);
           },
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 36),
+            padding: const EdgeInsets.only(bottom: 96),
             children: [
               AppPageHeader(
                 title: l10n.nutritionDiary,
@@ -196,7 +276,10 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
                           ],
                         ),
                       ),
-                      data: (data) => _DiarySummaryCard(summary: data),
+                      data: (data) => _DiarySummaryCard(
+                        summary: data,
+                        onEditSugarLimit: () => _editSugarLimit(data),
+                      ),
                     ),
                     const SizedBox(height: 22),
                     SectionHeader(
@@ -249,9 +332,13 @@ class _NutritionDiaryScreenState extends ConsumerState<NutritionDiaryScreen> {
 }
 
 class _DiarySummaryCard extends StatelessWidget {
-  const _DiarySummaryCard({required this.summary});
+  const _DiarySummaryCard({
+    required this.summary,
+    required this.onEditSugarLimit,
+  });
 
   final NutritionSummary summary;
+  final VoidCallback onEditSugarLimit;
 
   @override
   Widget build(BuildContext context) {
@@ -333,6 +420,85 @@ class _DiarySummaryCard extends StatelessWidget {
                   value: summary.fat,
                   unit: l10n.commonGrams,
                   color: AppColors.coral,
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 28),
+          Row(
+            children: [
+              const AppIconBadge(
+                icon: Icons.cake_outlined,
+                color: AppColors.violet,
+                size: 38,
+                iconSize: 19,
+                radius: 12,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.nutritionDailySugar,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${summary.sugar.toStringAsFixed(1)} / ${summary.dailySugarLimitG.toStringAsFixed(0)} ${l10n.commonGrams}',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: summary.isSugarOverLimit
+                            ? scheme.error
+                            : scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.nutritionEditSugarLimit,
+                onPressed: onEditSugarLimit,
+                icon: const Icon(Icons.edit_outlined, size: 20),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: LinearProgressIndicator(
+              value: summary.dailySugarLimitG <= 0
+                  ? 0
+                  : (summary.sugar / summary.dailySugarLimitG).clamp(0.0, 1.0),
+              minHeight: 8,
+              backgroundColor: AppColors.violet.withValues(alpha: 0.14),
+              valueColor: AlwaysStoppedAnimation(
+                summary.isSugarOverLimit ? scheme.error : AppColors.violet,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  summary.isSugarOverLimit
+                      ? '${l10n.nutritionSugarOver}: ${summary.sugarRemaining.abs().toStringAsFixed(1)} ${l10n.commonGrams}'
+                      : '${l10n.nutritionSugarRemaining}: ${summary.sugarRemaining.toStringAsFixed(1)} ${l10n.commonGrams}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: summary.isSugarOverLimit
+                        ? scheme.error
+                        : scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Text(
+                l10n.nutritionSugarLimit,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -511,6 +677,10 @@ class _MealCard extends StatelessWidget {
               _MacroTag(
                 label:
                     '${l10n.dashFat} ${meal.fat.toStringAsFixed(1)} ${l10n.commonGrams}',
+              ),
+              _MacroTag(
+                label:
+                    '${l10n.nutritionSugar} ${meal.sugar.toStringAsFixed(1)} ${l10n.commonGrams}',
               ),
             ],
           ),

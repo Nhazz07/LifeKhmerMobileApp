@@ -11,13 +11,21 @@ class HealthRepository {
 
   final ApiClient _api;
 
-  Future<List<HealthMeasurement>> list({MeasurementType? type}) async {
+  Future<List<HealthMeasurement>> list({
+    MeasurementType? type,
+    String? familyMemberId,
+  }) async {
     final all = <HealthMeasurement>[];
     var page = 0;
     while (page < 20) {
       final data = await _api.get(
         'health/measurements',
-        query: {'page': page, 'size': 100, 'type': ?type?.apiValue},
+        query: {
+          'page': page,
+          'size': 100,
+          'type': ?type?.apiValue,
+          'familyMemberId': ?familyMemberId,
+        },
       );
       final result = PageResult.fromJson(data, HealthMeasurement.fromJson);
       all.addAll(result.items);
@@ -33,6 +41,7 @@ class HealthRepository {
     double? secondaryValue,
     required DateTime recordedAt,
     String? notes,
+    String? familyMemberId,
   }) async {
     final data = await _api.post('health/measurements', {
       'measurementType': type.apiValue,
@@ -41,6 +50,7 @@ class HealthRepository {
       'unit': type.defaultUnit,
       'recordedAt': formatApiDateTime(recordedAt),
       if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+      'familyMemberId': ?familyMemberId,
     });
     return HealthMeasurement.fromJson(_asMap(data));
   }
@@ -74,4 +84,15 @@ final healthMeasurementsByTypeProvider = FutureProvider.autoDispose
         throw StateError('Health measurements require an authenticated user');
       }
       return ref.watch(healthRepositoryProvider).list(type: type);
+    });
+
+final familyMemberMeasurementsProvider = FutureProvider.autoDispose
+    .family<List<HealthMeasurement>, String>((ref, familyMemberId) async {
+      final auth = ref.watch(authControllerProvider);
+      if (!auth.isAuthenticated) {
+        throw StateError('Family health measurements require an authenticated user');
+      }
+      return ref
+          .watch(healthRepositoryProvider)
+          .list(familyMemberId: familyMemberId);
     });

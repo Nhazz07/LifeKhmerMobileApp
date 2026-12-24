@@ -10,6 +10,8 @@ import com.lifekhmer.foodanalysis.dto.response.FoodAnalysisResponse;
 import com.lifekhmer.foodanalysis.entity.FoodAnalysis;
 import com.lifekhmer.foodanalysis.repository.FoodAnalysisRepository;
 import com.lifekhmer.foodanalysis.service.FoodVisionClient.FoodVisionResult;
+import com.lifekhmer.foodanalysis.service.FoodVisionClient.VitaminEstimate;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lifekhmer.foodanalysis.service.impl.FoodAnalysisServiceImpl;
 import com.lifekhmer.nutrition.dto.response.MealResponse;
 import com.lifekhmer.nutrition.entity.Meal;
@@ -23,6 +25,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -66,6 +69,8 @@ class FoodAnalysisServiceTest {
     private ImageStorage imageStorage;
     @Mock
     private FoodVisionClient foodVisionClient;
+    @Spy
+    private ObjectMapper objectMapper = new ObjectMapper();
 
     @InjectMocks
     private FoodAnalysisServiceImpl foodAnalysisService;
@@ -112,6 +117,10 @@ class FoodAnalysisServiceTest {
         assertThat(response.detectedFoodName()).isEqualTo("Fish Amok (Amok Trey)");
         assertThat(response.imageUrl()).isEqualTo("https://res.cloudinary.com/demo/image/upload/amok.jpg");
         assertThat(response.estimatedSugar()).isEqualByComparingTo("6.0");
+        assertThat(response.recommendation()).isEqualTo("MODERATE");
+        assertThat(response.recommendationReason()).contains("moderate");
+        assertThat(response.vitamins()).hasSize(1);
+        assertThat(response.vitamins().get(0).name()).isEqualTo("Vitamin A");
         assertThat(response.isEstimate()).isTrue();
         assertThat(response.disclaimer()).contains("guidance");
 
@@ -245,7 +254,10 @@ class FoodAnalysisServiceTest {
                 BigDecimal.valueOf(6.0),
                 BigDecimal.valueOf(22.5),
                 BigDecimal.valueOf(250),
-                "{\"detectedFoodName\":\"" + name + "\"}"
+                "{\"detectedFoodName\":\"" + name + "\"}",
+                List.of(new VitaminEstimate("Vitamin A", "120", "µg", BigDecimal.valueOf(13))),
+                "MODERATE",
+                "Nutritious, but eat in moderate portions."
         );
     }
 }

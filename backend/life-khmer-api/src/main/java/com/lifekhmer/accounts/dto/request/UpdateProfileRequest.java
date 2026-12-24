@@ -15,6 +15,7 @@ public record UpdateProfileRequest(
         @Size(max = 30) String gender,
         @DecimalMin("30.00") @DecimalMax("300.00") BigDecimal heightCm,
         @DecimalMin("2.00") @DecimalMax("500.00") BigDecimal weightKg,
+        @DecimalMin("0.01") @DecimalMax("2000.00") BigDecimal dailySugarLimitG,
         @NotBlank @Size(max = 10) String preferredLanguage
 ) {
 }

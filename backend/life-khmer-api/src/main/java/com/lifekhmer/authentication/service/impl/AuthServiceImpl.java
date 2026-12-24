@@ -180,6 +180,7 @@ public class AuthServiceImpl implements AuthService {
                 user.getGender(),
                 user.getHeightCm(),
                 user.getWeightKg(),
+                user.getDailySugarLimitG(),
                 user.getPreferredLanguage(),
                 user.getProfileImageKey(),
                 user.getStatus(),

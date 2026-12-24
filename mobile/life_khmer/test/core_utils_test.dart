@@ -133,6 +133,10 @@ void main() {
         ApiFailureKind.validation,
       );
       expect(
+        create(type: DioExceptionType.badResponse, status: 429).failure.kind,
+        ApiFailureKind.rateLimited,
+      );
+      expect(
         create(type: DioExceptionType.badResponse, status: 503).failure.kind,
         ApiFailureKind.unavailable,
       );
@@ -171,6 +175,7 @@ void main() {
         ApiFailureKind.notFound: en.errorNotFound,
         ApiFailureKind.validation: en.errorValidation,
         ApiFailureKind.conflict: en.errorConflict,
+        ApiFailureKind.rateLimited: en.errorRateLimited,
         ApiFailureKind.unavailable: en.errorUnavailable,
         ApiFailureKind.server: en.errorServer,
         ApiFailureKind.unknown: en.errorUnknown,

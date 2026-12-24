@@ -58,6 +58,15 @@ public class FoodAnalysis {
     @Column(name = "raw_ai_response", columnDefinition = "TEXT")
     private String rawAiResponse;
 
+    @Column(name = "vitamins_json", nullable = false, columnDefinition = "TEXT")
+    private String vitaminsJson = "[]";
+
+    @Column(nullable = false, length = 30)
+    private String recommendation = "MODERATE";
+
+    @Column(name = "recommendation_reason", columnDefinition = "TEXT")
+    private String recommendationReason;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

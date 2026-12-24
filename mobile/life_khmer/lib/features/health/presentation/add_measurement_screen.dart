@@ -12,7 +12,9 @@ import '../data/health_repository.dart';
 import '../domain/health_measurement.dart';
 
 class AddMeasurementScreen extends ConsumerStatefulWidget {
-  const AddMeasurementScreen({super.key});
+  const AddMeasurementScreen({super.key, this.familyMemberId});
+
+  final String? familyMemberId;
 
   @override
   ConsumerState<AddMeasurementScreen> createState() =>
@@ -83,15 +85,23 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
             secondaryValue: secondary,
             recordedAt: _recordedAt,
             notes: _notesController.text,
+            familyMemberId: widget.familyMemberId,
           );
       ref.invalidate(healthMeasurementsProvider);
+      if (widget.familyMemberId != null) {
+        ref.invalidate(familyMemberMeasurementsProvider(widget.familyMemberId!));
+      }
       ref.invalidate(dashboardSummaryProvider);
       if (!mounted) return;
       showAppSnackBar(context, context.l10n.healthSaveSuccess);
       if (context.canPop()) {
         context.pop();
       } else {
-        context.go('/health');
+        context.go(
+          widget.familyMemberId == null
+              ? '/health'
+              : '/family/${widget.familyMemberId}',
+        );
       }
     } catch (error) {
       if (mounted) {
@@ -109,7 +119,11 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
     final scheme = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
-        leading: const AppBackButton(fallbackLocation: '/health'),
+        leading: AppBackButton(
+          fallbackLocation: widget.familyMemberId == null
+              ? '/health'
+              : '/family/${widget.familyMemberId}',
+        ),
         title: Text(l10n.healthAddMeasurement),
       ),
       body: SafeArea(
@@ -120,6 +134,14 @@ class _AddMeasurementScreenState extends ConsumerState<AddMeasurementScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (widget.familyMemberId != null) ...[
+                  AppNotice(
+                    icon: Icons.family_restroom_rounded,
+                    message: l10n.familyRecordingForMember,
+                    color: scheme.primary,
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 DropdownButtonFormField<MeasurementType>(
                   initialValue: _type,
                   decoration: InputDecoration(

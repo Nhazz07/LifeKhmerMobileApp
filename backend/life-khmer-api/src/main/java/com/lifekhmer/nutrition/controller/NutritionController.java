@@ -1,6 +1,7 @@
 package com.lifekhmer.nutrition.controller;
 
 import com.lifekhmer.common.response.ApiResponse;
+import com.lifekhmer.nutrition.dto.request.CustomMealRequest;
 import com.lifekhmer.nutrition.dto.request.FoodRequest;
 import com.lifekhmer.nutrition.dto.request.MealRequest;
 import com.lifekhmer.nutrition.dto.response.FoodResponse;
@@ -49,6 +50,14 @@ public class NutritionController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(new ApiResponse<>(true, "Meal recorded", service.createMeal(r)));
+    }
+
+    @PostMapping("/meals/custom")
+    public ResponseEntity<ApiResponse<MealResponse>> createCustomMeal(
+            @Valid @RequestBody CustomMealRequest r) {
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(new ApiResponse<>(true, "Meal recorded", service.createCustomMeal(r)));
     }
 
     @GetMapping("/meals")

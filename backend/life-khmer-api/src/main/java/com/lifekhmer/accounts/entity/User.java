@@ -33,6 +33,9 @@ public class User {
 
     private BigDecimal weightKg;
 
+    @Column(name = "daily_sugar_limit_g", nullable = false)
+    private BigDecimal dailySugarLimitG = BigDecimal.valueOf(30);
+
     @Column(nullable = false, length = 10)
     private String preferredLanguage = "km";
 

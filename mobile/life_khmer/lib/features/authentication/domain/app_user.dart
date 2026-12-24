@@ -8,6 +8,7 @@ class AppUser {
     this.gender,
     this.heightCm,
     this.weightKg,
+    this.dailySugarLimitG = 30,
     this.profileImageKey,
     this.status = 'ACTIVE',
   });
@@ -22,6 +23,7 @@ class AppUser {
       gender: json['gender'] as String?,
       heightCm: _toDouble(json['heightCm']),
       weightKg: _toDouble(json['weightKg']),
+      dailySugarLimitG: _toDouble(json['dailySugarLimitG']) ?? 30,
       preferredLanguage: json['preferredLanguage'] as String? ?? 'km',
       profileImageKey: json['profileImageKey'] as String?,
       status: json['status'] as String? ?? 'ACTIVE',
@@ -35,6 +37,7 @@ class AppUser {
   final String? gender;
   final double? heightCm;
   final double? weightKg;
+  final double dailySugarLimitG;
   final String preferredLanguage;
   final String? profileImageKey;
   final String status;
@@ -47,6 +50,7 @@ class AppUser {
     'gender': gender,
     'heightCm': heightCm,
     'weightKg': weightKg,
+    'dailySugarLimitG': dailySugarLimitG,
     'preferredLanguage': preferredLanguage,
     'profileImageKey': profileImageKey,
     'status': status,
@@ -59,6 +63,7 @@ class AppUser {
     String? gender,
     double? heightCm,
     double? weightKg,
+    double? dailySugarLimitG,
     String? preferredLanguage,
     String? profileImageKey,
     String? status,
@@ -72,6 +77,7 @@ class AppUser {
       gender: gender ?? this.gender,
       heightCm: heightCm ?? this.heightCm,
       weightKg: weightKg ?? this.weightKg,
+      dailySugarLimitG: dailySugarLimitG ?? this.dailySugarLimitG,
       preferredLanguage: preferredLanguage ?? this.preferredLanguage,
       profileImageKey: profileImageKey ?? this.profileImageKey,
       status: status ?? this.status,

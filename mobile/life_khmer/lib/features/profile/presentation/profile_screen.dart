@@ -175,6 +175,55 @@ class ProfileScreen extends ConsumerWidget {
                                   ? l10n.profileNotSet
                                   : '${user.weightKg!.toStringAsFixed(1)} kg',
                             ),
+                            const Divider(height: 1),
+                            _InfoRow(
+                              icon: Icons.cake_outlined,
+                              label: l10n.profileDailySugarLimit,
+                              value:
+                                  '${user.dailySugarLimitG.toStringAsFixed(0)} ${l10n.commonGrams}',
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      SectionHeader(title: l10n.profileFamilyTitle),
+                      const SizedBox(height: 10),
+                      AppCard(
+                        onTap: () => context.push('/family'),
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          children: [
+                            AppIconBadge(
+                              icon: Icons.family_restroom_rounded,
+                              color: scheme.primary,
+                              size: 40,
+                              iconSize: 20,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.familyTitle,
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l10n.profileFamilySubtitle,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: scheme.outline,
+                            ),
                           ],
                         ),
                       ),

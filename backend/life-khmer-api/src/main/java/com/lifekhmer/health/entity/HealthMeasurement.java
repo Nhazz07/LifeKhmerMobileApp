@@ -1,6 +1,7 @@
 package com.lifekhmer.health.entity;
 
 import com.lifekhmer.accounts.entity.User;
+import com.lifekhmer.family.entity.FamilyMember;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -36,6 +37,10 @@ public class HealthMeasurement {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id")
     private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "family_member_id")
+    private FamilyMember familyMember;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "measurement_type", nullable = false, length = 30)

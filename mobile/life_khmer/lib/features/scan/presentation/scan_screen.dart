@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../app/theme.dart';
@@ -275,6 +276,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                       icon: const Icon(Icons.photo_library_outlined),
                       label: Text(l10n.scanGallery),
                     ),
+                    const SizedBox(height: 10),
+                    TextButton.icon(
+                      onPressed: busy ? null : () => context.push('/nutrition/add'),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: Text(l10n.scanAddManually),
+                    ),
                   ] else ...[
                     AppCard(
                       padding: const EdgeInsets.all(8),
@@ -334,6 +341,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                             : () => _pickImage(ImageSource.gallery),
                         icon: const Icon(Icons.photo_library_outlined),
                         label: Text(l10n.scanChangeImage),
+                      ),
+                      const SizedBox(height: 10),
+                      TextButton.icon(
+                        onPressed: _analyzing
+                            ? null
+                            : () => context.push('/nutrition/add'),
+                        icon: const Icon(Icons.edit_outlined),
+                        label: Text(l10n.scanAddManually),
                       ),
                     ],
                   ],
@@ -487,6 +502,34 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                                 ),
                               ),
                             ],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            l10n.scanVitaminsTitle,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          if (result.vitamins.isEmpty)
+                            Text(
+                              l10n.scanNoVitamins,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            )
+                          else
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: result.vitamins
+                                  .map((vitamin) => _VitaminChip(vitamin: vitamin))
+                                  .toList(),
+                            ),
+                          const SizedBox(height: 16),
+                          _RecommendationCard(
+                            recommendation: result.recommendation,
+                            reason: result.recommendationReason,
                           ),
                           const SizedBox(height: 12),
                           Container(
@@ -661,6 +704,141 @@ class _NutrientTile extends StatelessWidget {
               style: theme.textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+class _VitaminChip extends StatelessWidget {
+  const _VitaminChip({required this.vitamin});
+
+  final VitaminInfo vitamin;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            vitamin.name,
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (vitamin.amountLabel.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              vitamin.amountLabel,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+          if (vitamin.dailyValuePercent != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              '${vitamin.dailyValuePercent!.toStringAsFixed(0)}% DV',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: AppColors.blue,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _RecommendationCard extends StatelessWidget {
+  const _RecommendationCard({
+    required this.recommendation,
+    required this.reason,
+  });
+
+  final String recommendation;
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final normalized = recommendation.toUpperCase();
+    final Color color;
+    final IconData icon;
+    final String title;
+    switch (normalized) {
+      case 'GOOD':
+        color = AppColors.emerald;
+        icon = Icons.verified_rounded;
+        title = l10n.scanRecommendationGood;
+      case 'LIMIT':
+        color = scheme.error;
+        icon = Icons.warning_amber_rounded;
+        title = l10n.scanRecommendationLimit;
+      default:
+        color = AppColors.amber;
+        icon = Icons.balance_rounded;
+        title = l10n.scanRecommendationModerate;
+    }
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppIconBadge(
+            icon: icon,
+            color: color,
+            size: 38,
+            iconSize: 19,
+            radius: 12,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.scanRecommendationTitle,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  title,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                if (reason.trim().isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    reason.trim(),
+                    style: theme.textTheme.bodySmall?.copyWith(height: 1.35),
+                  ),
+                ],
+              ],
             ),
           ),
         ],

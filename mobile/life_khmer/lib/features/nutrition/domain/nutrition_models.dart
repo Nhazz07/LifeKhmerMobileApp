@@ -135,6 +135,7 @@ class NutritionSummary {
     required this.fat,
     required this.sugar,
     required this.fiber,
+    this.dailySugarLimitG = 30,
   });
 
   factory NutritionSummary.fromJson(Map<String, dynamic> json) {
@@ -146,6 +147,10 @@ class NutritionSummary {
       fat: _toDouble(json['fat']),
       sugar: _toDouble(json['sugar']),
       fiber: _toDouble(json['fiber']),
+      dailySugarLimitG:
+          _toDouble(json['dailySugarLimitG'] ?? json['sugarLimitG']) > 0
+          ? _toDouble(json['dailySugarLimitG'] ?? json['sugarLimitG'])
+          : 30,
     );
   }
 
@@ -157,6 +162,7 @@ class NutritionSummary {
     fat: 0,
     sugar: 0,
     fiber: 0,
+    dailySugarLimitG: 30,
   );
 
   final String? date;
@@ -166,6 +172,10 @@ class NutritionSummary {
   final double fat;
   final double sugar;
   final double fiber;
+  final double dailySugarLimitG;
+
+  double get sugarRemaining => dailySugarLimitG - sugar;
+  bool get isSugarOverLimit => sugar > dailySugarLimitG;
 
   static double _toDouble(dynamic value) {
     if (value is num) return value.toDouble();

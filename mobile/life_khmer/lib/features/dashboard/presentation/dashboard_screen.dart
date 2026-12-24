@@ -831,6 +831,15 @@ class _CaloriesCard extends StatelessWidget {
             color: AppColors.coral,
             unit: l10n.commonGrams,
           ),
+          MacroBar(
+            label: l10n.nutritionDailySugar,
+            value: summary.dailyNutrition.sugar,
+            target: summary.dailyNutrition.dailySugarLimitG,
+            color: summary.dailyNutrition.isSugarOverLimit
+                ? scheme.error
+                : AppColors.violet,
+            unit: l10n.commonGrams,
+          ),
         ],
       ),
     );

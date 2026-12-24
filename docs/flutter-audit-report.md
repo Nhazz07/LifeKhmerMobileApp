@@ -43,8 +43,8 @@ Implemented server endpoints now include local auth (`register`, `login`, `refre
 
 ## Risks and remaining work
 
-- No Firebase Auth/FCM, family sharing, weekly nutrition aggregation, food category filters, or real email delivery for password reset.
-- AI analysis requires `OPENROUTER_API_KEY` (or `AI_API_KEY` fallback); Cloudinary image URLs are best-effort/optional.
+- No Firebase Auth/FCM, multi-account family invitations, weekly nutrition aggregation, food category filters, or real email delivery for password reset.
+- AI analysis requires `OPENROUTER_API_KEY` and uses free-only `openrouter/free`; Cloudinary image URLs are best-effort/optional.
 - Mobile lacks edit/detail surfaces for several existing backend CRUD endpoints and a scan history view.
 - Offline caching is read-only fallback; writes and other authenticated lists need connectivity.
 - Production deployment must replace dev credentials/CORS, enforce HTTPS, secure `JWT_SECRET`, disable reset-token logging, and decide whether SpringDoc endpoints remain exposed.

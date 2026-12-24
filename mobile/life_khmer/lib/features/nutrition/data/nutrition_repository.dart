@@ -116,6 +116,35 @@ class NutritionRepository {
     return Meal.fromJson(_asMap(data));
   }
 
+  Future<Meal> createCustomMeal({
+    required String foodName,
+    required MealType mealType,
+    required double sugar,
+    required DateTime consumedAt,
+    double portionGrams = 100,
+    double calories = 0,
+    double protein = 0,
+    double carbohydrates = 0,
+    double fat = 0,
+    double fiber = 0,
+    String? notes,
+  }) async {
+    final data = await _api.post('nutrition/meals/custom', {
+      'foodName': foodName.trim(),
+      'mealType': mealType.apiValue,
+      'portionGrams': portionGrams,
+      'consumedAt': formatApiDateTime(consumedAt),
+      'calories': calories,
+      'protein': protein,
+      'carbohydrates': carbohydrates,
+      'fat': fat,
+      'sugar': sugar,
+      'fiber': fiber,
+      if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
+    });
+    return Meal.fromJson(_asMap(data));
+  }
+
   Future<void> deleteMeal(String id) => _api.delete('nutrition/meals/$id');
 
   Future<List<Food>> _readCachedFoods() async {

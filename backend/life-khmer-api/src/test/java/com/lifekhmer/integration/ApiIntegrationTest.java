@@ -298,6 +298,129 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.data.value").value(65.5));
     }
 
+    @Test
+    void customMealAndSugarLimitFlowTracksDailySugarProgress() throws Exception {
+        String email = uniqueEmail();
+        register(email, "Sugar Tracker", "password123");
+        Tokens tokens = login(email, "password123");
+
+        mockMvc.perform(put("/api/v1/accounts/me")
+                        .header("Authorization", "Bearer " + tokens.accessToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of(
+                                "fullName", "Sugar Tracker",
+                                "preferredLanguage", "en",
+                                "dailySugarLimitG", 30))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.dailySugarLimitG").value(30));
+
+        Map<String, Object> meal = new LinkedHashMap<>();
+        meal.put("foodName", "Rice");
+        meal.put("mealType", "LUNCH");
+        meal.put("sugar", 7);
+        meal.put("calories", 205);
+        meal.put("consumedAt", LocalDateTime.now().minusMinutes(1).withNano(0).toString());
+
+        mockMvc.perform(post("/api/v1/nutrition/meals/custom")
+                        .header("Authorization", "Bearer " + tokens.accessToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(meal)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.foodName").value("Rice"))
+                .andExpect(jsonPath("$.data.sugar").value(7));
+
+        mockMvc.perform(get("/api/v1/nutrition/summary")
+                        .header("Authorization", "Bearer " + tokens.accessToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.sugar").value(7))
+                .andExpect(jsonPath("$.data.dailySugarLimitG").value(30));
+
+        mockMvc.perform(get("/api/v1/dashboard/summary")
+                        .header("Authorization", "Bearer " + tokens.accessToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.dailyNutrition.sugar").value(7))
+                .andExpect(jsonPath("$.data.dailyNutrition.dailySugarLimitG").value(30));
+    }
+
+    @Test
+    void familyMemberOwnershipAndHealthTrackingFlow() throws Exception {
+        String ownerEmail = uniqueEmail();
+        register(ownerEmail, "Family Owner", "password123");
+        Tokens owner = login(ownerEmail, "password123");
+
+        String otherEmail = uniqueEmail();
+        register(otherEmail, "Other Owner", "password123");
+        Tokens other = login(otherEmail, "password123");
+
+        Map<String, Object> memberRequest = new LinkedHashMap<>();
+        memberRequest.put("fullName", "Sokha Mother");
+        memberRequest.put("relationship", "Parent");
+        memberRequest.put("dailySugarLimitG", 25);
+
+        MvcResult created = mockMvc.perform(post("/api/v1/family-members")
+                        .header("Authorization", "Bearer " + owner.accessToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(memberRequest)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.fullName").value("Sokha Mother"))
+                .andExpect(jsonPath("$.data.relationship").value("Parent"))
+                .andExpect(jsonPath("$.data.dailySugarLimitG").value(25))
+                .andReturn();
+        String memberId = objectMapper.readTree(created.getResponse().getContentAsString())
+                .path("data").path("id").asText();
+
+        mockMvc.perform(get("/api/v1/family-members")
+                        .header("Authorization", "Bearer " + owner.accessToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].id").value(memberId));
+
+        mockMvc.perform(get("/api/v1/family-members/" + memberId)
+                        .header("Authorization", "Bearer " + other.accessToken()))
+                .andExpect(status().isNotFound());
+
+        Map<String, Object> measurement = new LinkedHashMap<>();
+        measurement.put("measurementType", "WEIGHT");
+        measurement.put("value", 56.5);
+        measurement.put("unit", "kg");
+        measurement.put("recordedAt", LocalDateTime.now().minusMinutes(1).withNano(0).toString());
+        measurement.put("familyMemberId", memberId);
+
+        mockMvc.perform(post("/api/v1/health/measurements")
+                        .header("Authorization", "Bearer " + owner.accessToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(measurement)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.familyMemberId").value(memberId))
+                .andExpect(jsonPath("$.data.value").value(56.5));
+
+        mockMvc.perform(get("/api/v1/health/measurements")
+                        .param("familyMemberId", memberId)
+                        .header("Authorization", "Bearer " + owner.accessToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content", org.hamcrest.Matchers.hasSize(1)))
+                .andExpect(jsonPath("$.data.content[0].familyMemberId").value(memberId));
+
+        mockMvc.perform(get("/api/v1/health/measurements")
+                        .header("Authorization", "Bearer " + owner.accessToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content").isEmpty());
+
+        mockMvc.perform(post("/api/v1/health/measurements")
+                        .header("Authorization", "Bearer " + other.accessToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(measurement)))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(delete("/api/v1/family-members/" + memberId)
+                        .header("Authorization", "Bearer " + owner.accessToken()))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/family-members")
+                        .header("Authorization", "Bearer " + owner.accessToken()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isEmpty());
+    }
+
     private void register(String email, String fullName, String password) throws Exception {
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)

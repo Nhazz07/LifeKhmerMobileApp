@@ -22,6 +22,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   late final TextEditingController _genderController;
   late final TextEditingController _heightController;
   late final TextEditingController _weightController;
+  late final TextEditingController _sugarLimitController;
   DateTime? _dateOfBirth;
   String _preferredLanguage = 'km';
   bool _saving = false;
@@ -38,6 +39,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
     _weightController = TextEditingController(
       text: user?.weightKg == null ? '' : _trimNumber(user!.weightKg!),
+    );
+    _sugarLimitController = TextEditingController(
+      text: _trimNumber(user?.dailySugarLimitG ?? 30),
     );
     _dateOfBirth = user?.dateOfBirth == null
         ? null
@@ -60,6 +64,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _genderController.dispose();
     _heightController.dispose();
     _weightController.dispose();
+    _sugarLimitController.dispose();
     super.dispose();
   }
 
@@ -93,6 +98,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final weight = weightText.isEmpty
         ? null
         : double.parse(weightText.replaceAll(',', '.'));
+    final sugarLimit = double.parse(
+      _sugarLimitController.text.trim().replaceAll(',', '.'),
+    );
     try {
       final updated = await ref
           .read(profileRepositoryProvider)
@@ -106,6 +114,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             gender: _genderController.text,
             heightCm: height,
             weightKg: weight,
+            dailySugarLimitG: sugarLimit,
           );
       await ref.read(authControllerProvider.notifier).applyUpdatedUser(updated);
       final currentLocale = ref.read(settingsProvider).locale.languageCode;
@@ -255,6 +264,26 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _sugarLimitController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.profileDailySugarLimit,
+                    prefixIcon: const Icon(Icons.cake_outlined),
+                  ),
+                  validator: (value) {
+                    final number = double.tryParse(
+                      (value ?? '').trim().replaceAll(',', '.'),
+                    );
+                    if (number == null || number <= 0 || number > 2000) {
+                      return l10n.profileInvalidSugarLimit;
+                    }
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(

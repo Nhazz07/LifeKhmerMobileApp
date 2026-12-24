@@ -3,6 +3,8 @@ package com.lifekhmer.health.service.impl;
 import com.lifekhmer.accounts.repository.UserRepository;
 import com.lifekhmer.common.exception.BadRequestException;
 import com.lifekhmer.common.exception.ResourceNotFoundException;
+import com.lifekhmer.family.entity.FamilyMember;
+import com.lifekhmer.family.repository.FamilyMemberRepository;
 import com.lifekhmer.health.dto.request.MeasurementRequest;
 import com.lifekhmer.health.dto.response.MeasurementResponse;
 import com.lifekhmer.health.entity.HealthMeasurement;
@@ -31,15 +33,18 @@ public class HealthMeasurementServiceImpl implements HealthMeasurementService {
     private final UserRepository users;
     private final HealthMeasurementMapper mapper;
     private final CurrentUserService currentUserService;
+    private final FamilyMemberRepository familyMembers;
 
     @Override
     @Transactional
     public MeasurementResponse create(MeasurementRequest request) {
         validate(request);
 
+        UUID userId = currentUserService.getCurrentUserId();
         HealthMeasurement measurement = new HealthMeasurement();
-        measurement.setUser(users.findById(currentUserService.getCurrentUserId())
+        measurement.setUser(users.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User profile not found")));
+        measurement.setFamilyMember(resolveFamilyMember(request.familyMemberId(), userId));
         mapper.apply(measurement, request);
 
         return mapper.response(repo.save(measurement));
@@ -57,6 +62,7 @@ public class HealthMeasurementServiceImpl implements HealthMeasurementService {
             MeasurementType type,
             LocalDate from,
             LocalDate to,
+            UUID familyMemberId,
             int page,
             int size) {
         LocalDateTime start = (from == null ? LocalDate.of(1970, 1, 1) : from).atStartOfDay();
@@ -69,6 +75,15 @@ public class HealthMeasurementServiceImpl implements HealthMeasurementService {
         );
 
         UUID userId = currentUserService.getCurrentUserId();
+        if (familyMemberId != null) {
+            resolveFamilyMember(familyMemberId, userId);
+            return (type == null
+                    ? repo.findByUserIdAndFamilyMemberIdAndRecordedAtBetween(
+                            userId, familyMemberId, start, end, pageable)
+                    : repo.findByUserIdAndFamilyMemberIdAndMeasurementTypeAndRecordedAtBetween(
+                            userId, familyMemberId, type, start, end, pageable))
+                    .map(mapper::response);
+        }
         return (type == null
                 ? repo.findByUserIdAndRecordedAtBetween(userId, start, end, pageable)
                 : repo.findByUserIdAndMeasurementTypeAndRecordedAtBetween(userId, type, start, end, pageable))
@@ -81,6 +96,8 @@ public class HealthMeasurementServiceImpl implements HealthMeasurementService {
         validate(request);
 
         HealthMeasurement measurement = owned(id);
+        measurement.setFamilyMember(resolveFamilyMember(
+                request.familyMemberId(), currentUserService.getCurrentUserId()));
         mapper.apply(measurement, request);
 
         return mapper.response(measurement);
@@ -90,6 +107,14 @@ public class HealthMeasurementServiceImpl implements HealthMeasurementService {
     @Transactional
     public void delete(UUID id) {
         repo.delete(owned(id));
+    }
+
+    private FamilyMember resolveFamilyMember(UUID familyMemberId, UUID ownerId) {
+        if (familyMemberId == null) {
+            return null;
+        }
+        return familyMembers.findByIdAndOwnerId(familyMemberId, ownerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Family member not found"));
     }
 
     private HealthMeasurement owned(UUID id) {

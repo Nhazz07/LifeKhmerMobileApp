@@ -12,10 +12,14 @@ import '../../features/authentication/presentation/onboarding_screen.dart';
 import '../../features/authentication/presentation/register_screen.dart';
 import '../../features/authentication/presentation/reset_password_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/family/presentation/family_member_detail_screen.dart';
+import '../../features/family/presentation/family_member_form_screen.dart';
+import '../../features/family/presentation/family_screen.dart';
 import '../../features/health/presentation/add_measurement_screen.dart';
 import '../../features/health/presentation/health_screen.dart';
 import '../../features/medication/presentation/medication_screen.dart';
 import '../../features/nutrition/presentation/add_meal_screen.dart';
+import '../../features/nutrition/presentation/custom_meal_screen.dart';
 import '../../features/nutrition/presentation/food_catalog_screen.dart';
 import '../../features/nutrition/presentation/food_detail_screen.dart';
 import '../../features/nutrition/presentation/nutrition_diary_screen.dart';
@@ -39,6 +43,8 @@ bool _isProtectedPath(String path) {
   if (path == '/symptoms' || path.startsWith('/symptoms/')) return true;
   if (path == '/profile/edit') return true;
   if (path == '/nutrition/diary') return true;
+  if (path == '/nutrition/add') return true;
+  if (path == '/family' || path.startsWith('/family/')) return true;
   if (RegExp(r'^/nutrition/foods/[^/]+/add$').hasMatch(path)) return true;
   return false;
 }
@@ -142,6 +148,35 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const AddMeasurementScreen(),
       ),
       GoRoute(
+        path: '/family',
+        builder: (context, state) => const FamilyScreen(),
+        routes: [
+          GoRoute(
+            path: 'add',
+            builder: (context, state) => const FamilyMemberFormScreen(),
+          ),
+          GoRoute(
+            path: ':id',
+            builder: (context, state) =>
+                FamilyMemberDetailScreen(memberId: state.pathParameters['id']!),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (context, state) => FamilyMemberFormScreen(
+                  memberId: state.pathParameters['id']!,
+                ),
+              ),
+              GoRoute(
+                path: 'measurements/add',
+                builder: (context, state) => AddMeasurementScreen(
+                  familyMemberId: state.pathParameters['id']!,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
         path: '/medications',
         builder: (context, state) => const MedicationScreen(),
       ),
@@ -195,6 +230,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'diary',
                     builder: (context, state) => const NutritionDiaryScreen(),
+                  ),
+                  GoRoute(
+                    path: 'add',
+                    builder: (context, state) => const CustomMealScreen(),
                   ),
                   GoRoute(
                     path: 'foods/:id',
